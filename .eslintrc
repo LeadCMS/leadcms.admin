@@ -15,7 +15,16 @@
     "plugin:react/jsx-runtime",
     "prettier"
   ],
-  "overrides": [],
+  "overrides": [
+    {
+      "files": ["tests/**/*", "*.cjs"],
+      "env": { "node": true, "jest": true },
+      "rules": {
+        "no-empty-function": "off",
+        "@typescript-eslint/no-empty-function": "off"
+      }
+    }
+  ],
   "parser": "@typescript-eslint/parser",
   "parserOptions": {
     "ecmaVersion": "latest",
