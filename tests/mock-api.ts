@@ -7,7 +7,8 @@
  *   ... render ...
  *   expect(api.calls("GET", "/api/contacts/tags")).toHaveLength(1);
  *
- * Route value: a JSON body (answered with HTTP 200) or `reply(status, body)` for any other status.
+ * Route value: a JSON body (answered with HTTP 200) or `reply(status, body, headers?)` for any
+ * other status or for response headers (e.g. `reply(200, rows, { "x-total-count": "30" })`).
  * Keys are "METHOD /path" (query string ignored).
  * Unmatched requests get HTTP 599 and, unless `mockApi(routes, { allowUnmocked: true })` opts out,
  * are recorded so tests/setup.ts fails the test in afterEach: missing mocks are never silent.
@@ -15,13 +16,18 @@
  * The original `fetch` is captured once and restored by `restoreApi()`, which tests/setup.ts calls
  * after every test, so mocks never chain and tests never see each other's calls.
  */
-/** A route answered with an explicit HTTP status; build it with `reply(status, body)`. */
+/** A route answered with an explicit HTTP status; build it with `reply(status, body, headers?)`. */
 class StatusReply {
-  constructor(readonly status: number, readonly body?: unknown) {}
+  constructor(
+    readonly status: number,
+    readonly body?: unknown,
+    readonly headers: Record<string, string> = {}
+  ) {}
 }
-export const reply = (status: number, body?: unknown) => new StatusReply(status, body);
+export const reply = (status: number, body?: unknown, headers?: Record<string, string>) =>
+  new StatusReply(status, body, headers);
 
-/** Values are a JSON body (sent as HTTP 200) or `reply(status, body)`. */
+/** Values are a JSON body (sent as HTTP 200) or `reply(status, body, headers?)`. */
 export type ApiRoutes = Record<string, unknown>;
 type ApiCall = { method: string; url: URL; init: RequestInit };
 
@@ -64,7 +70,7 @@ export function mockApi(
       return jsonResponse(599, { title: `Unmocked API call: ${key}` });
     }
     return route instanceof StatusReply
-      ? jsonResponse(route.status, route.body)
+      ? jsonResponse(route.status, route.body, route.headers)
       : jsonResponse(200, route);
   });
 
@@ -77,14 +83,17 @@ export function mockApi(
   };
 }
 
-function jsonResponse(status: number, body: unknown) {
+function jsonResponse(status: number, body: unknown, headers: Record<string, string> = {}) {
   // Minimal Response: jsdom (jest 29) does not expose fetch/Response, the client only needs these.
   const text = body === undefined ? "" : JSON.stringify(body);
   const make = (): any => ({
     ok: status >= 200 && status < 300,
     status,
     statusText: String(status),
-    headers: new Map([["content-type", "application/json"]]) as any,
+    headers: new Map([
+      ["content-type", "application/json"],
+      ...Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v] as [string, string]),
+    ]) as any,
     json: async () => JSON.parse(text || "null"),
     text: async () => text,
     clone: () => make(),
