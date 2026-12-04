@@ -1,4 +1,4 @@
-import { User, HelpCircle, MessageCircle, Info, Code2 } from "lucide-react";
+import { User, MessageCircle, Info, Code2 } from "lucide-react";
 
 export const iconKeywordMap = [
   {
@@ -18,4 +18,3 @@ export const iconKeywordMap = [
     icon: Code2,
   },
 ];
-export const defaultIcon = HelpCircle;
