@@ -139,6 +139,7 @@ export const MediaPreview = ({
   const [justSavedDescription, setJustSavedDescription] = useState(false);
   const [isEditingTags, setIsEditingTags] = useState(false);
   const [tagsValue, setTagsValue] = useState<string[]>(normalizeTags(file?.tags));
+  const [pendingTag, setPendingTag] = useState("");
   const [isSavingTags, setIsSavingTags] = useState(false);
   const [justSavedTags, setJustSavedTags] = useState(false);
   const [isEditingName, setIsEditingName] = useState(false);
@@ -244,6 +245,7 @@ export const MediaPreview = ({
     setIsEditingDescription(false);
     setTagsValue(normalizeTags(file?.tags));
     setIsEditingTags(false);
+    setPendingTag("");
     setNewFileName(file?.name || "");
     setNewScopeUid(file?.scopeUid || "");
     setResizeWidth(file?.width ? String(file.width) : "");
@@ -269,10 +271,12 @@ export const MediaPreview = ({
   if (!file) return null;
 
   const currentTags = normalizeTags(file.tags);
-  const normalizedTagsValue = normalizeTags(tagsValue);
+  const tagsToSave = normalizeTags(
+    pendingTag.trim() ? [...tagsValue, pendingTag.trim()] : tagsValue
+  );
   const areTagsUnchanged =
-    currentTags.length === normalizedTagsValue.length &&
-    currentTags.every((tag, index) => tag === normalizedTagsValue[index]);
+    currentTags.length === tagsToSave.length &&
+    currentTags.every((tag, index) => tag === tagsToSave[index]);
   const mediaSettings = config?.settings ?? {};
   const preferredFormatSetting = mediaSettings["Media.PreferredFormat"]?.trim();
   const preferredFormatLabel = preferredFormatSetting
@@ -680,10 +684,11 @@ export const MediaPreview = ({
         return;
       }
 
-      const responseData = await saveTags(normalizedTagsValue);
+      const responseData = await saveTags(tagsToSave);
 
       notificationsService.success("Tags saved");
       setIsEditingTags(false);
+      setPendingTag("");
       setJustSavedTags(true);
       setTimeout(() => setJustSavedTags(false), 2000);
 
@@ -1440,7 +1445,10 @@ export const MediaPreview = ({
                                 value={tagsValue}
                                 onChange={setTagsValue}
                                 helperText="Ctrl+Enter to confirm"
+                                onPendingInputChange={setPendingTag}
                                 onInputKeyDown={(e) => {
+                                  // Runs before the commit's state update, so tagsToSave in this
+                                  // closure still includes the typed text via pendingTag.
                                   if (
                                     e.key === "Enter" &&
                                     (e.ctrlKey || e.metaKey) &&
@@ -1470,6 +1478,7 @@ export const MediaPreview = ({
                                   size="small"
                                   onClick={() => {
                                     setTagsValue(currentTags);
+                                    setPendingTag("");
                                     setIsEditingTags(false);
                                   }}
                                   disabled={isSavingTags}
