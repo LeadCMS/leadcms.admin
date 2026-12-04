@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 const isMacPlatform = () => {
   if (typeof navigator === "undefined") {
@@ -10,10 +10,17 @@ const isMacPlatform = () => {
 };
 
 export const useSaveShortcut = (onSave: () => void, enabled = true) => {
+  const onSaveRef = useRef(onSave);
+  useEffect(() => {
+    onSaveRef.current = onSave;
+  });
+
   useEffect(() => {
     if (!enabled) {
       return undefined;
     }
+
+    let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
     const onKeyDown = (event: KeyboardEvent) => {
       const modifierPressed = isMacPlatform() ? event.metaKey : event.ctrlKey;
@@ -24,10 +31,18 @@ export const useSaveShortcut = (onSave: () => void, enabled = true) => {
         return;
       }
       event.preventDefault();
-      onSave();
+      // Blur first so inputs commit pending text (e.g. a typed tag), then save
+      // on the next tick, after React applied that update, with the newest onSave.
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+      saveTimer = setTimeout(() => onSaveRef.current(), 0);
     };
 
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [enabled, onSave]);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      clearTimeout(saveTimer);
+    };
+  }, [enabled]);
 };
