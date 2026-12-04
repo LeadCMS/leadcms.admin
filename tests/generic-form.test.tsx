@@ -23,6 +23,8 @@ function renderLinksModule(route: string, api: ApiRoutes) {
   );
 }
 
+afterEach(() => window.history.replaceState(null, "", "/"));
+
 const uidTaken = reply(409, { title: "A link with this UID already exists." });
 
 test("shows the error of a rejected create and keeps the form values (#107)", async () => {
@@ -63,4 +65,13 @@ test("shows the error of a rejected update and keeps the form values (#107)", as
   expect(await screen.findByText("A link with this UID already exists.")).toBeInTheDocument();
   expect(screen.getByLabelText(/^Uid/)).toHaveValue("taken");
   expect(screen.getByTestId("path")).toHaveTextContent("/links/1/edit");
+});
+
+test("shows no question mark icon beside the form heading (#113)", async () => {
+  // GenericForm reads the module name for its heading and icon from window.location.
+  window.history.replaceState(null, "", "/links/add");
+  renderLinksModule("/links/add", {});
+
+  const heading = await screen.findByText("Add Links Details");
+  expect(heading.parentElement?.querySelector("svg.lucide-circle-help")).toBeNull();
 });
