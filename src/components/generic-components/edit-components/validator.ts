@@ -12,26 +12,29 @@ const getValidator = (fields: DtoField[]) => {
     let shapeItem;
 
     switch (field.type) {
-      case "string":
-        if (field.nullable) shapeItem = z.nullable(z.string());
-        else shapeItem = z.string();
+      case "string": {
+        let stringItem = z.string();
 
         if (typeof field.minLength !== "undefined") {
-          shapeItem = z.string().min(field.minLength);
+          stringItem = stringItem.min(field.minLength);
         }
 
         if (typeof field.maxLength !== "undefined") {
-          shapeItem = z.string().max(field.maxLength);
+          stringItem = stringItem.max(field.maxLength);
         }
 
         if (field.pattern) {
-          shapeItem = z
-            .string()
-            .regex(RegExp(field.pattern), `Doesn't match regexp "${field.pattern}"`);
+          stringItem = stringItem.regex(
+            RegExp(field.pattern),
+            `Doesn't match regexp "${field.pattern}"`
+          );
         }
+
+        shapeItem = field.nullable ? z.nullable(stringItem) : stringItem;
 
         shape[field.name] = field.required ? shapeItem : shapeItem.optional();
         break;
+      }
 
       case "number":
         shapeItem = z.number();
