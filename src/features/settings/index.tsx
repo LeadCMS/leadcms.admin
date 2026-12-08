@@ -29,6 +29,7 @@ import {
 import { ExpandMore } from "@mui/icons-material";
 import { Save, Info, RefreshCw, Copy, Check } from "lucide-react";
 import { DateTimePicker } from "@mui/x-date-pickers";
+import { toIsoOrNull } from "@utils/date";
 import dayjs, { Dayjs } from "dayjs";
 import { ModuleWrapper } from "@components/module-wrapper";
 import { useRequestContext } from "@providers/request-provider";
@@ -162,6 +163,15 @@ const Settings = () => {
   const [saving, setSaving] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Partial<SettingsFormData>>({});
   const [cicdEnabled, setCicdEnabled] = useState(false);
+  // The picker value is kept apart from the form data: while a date is being typed it is invalid,
+  // the field must keep showing it, and the form data keeps only a valid date or an empty value.
+  const [lastSuccessDate, setLastSuccessDate] = useState<Dayjs | null>(null);
+  const lastSuccessIso = formData["Deployment.LastSuccessDate"];
+  useEffect(() => {
+    if (lastSuccessIso !== (toIsoOrNull(lastSuccessDate) ?? "")) {
+      setLastSuccessDate(lastSuccessIso ? dayjs(lastSuccessIso) : null);
+    }
+  }, [lastSuccessIso]);
   const [secretKeys, setSecretKeys] = useState<Set<string>>(new Set());
   const [apiKeyRevealed, setApiKeyRevealed] = useState(false);
   const [apiKeyCopied, setApiKeyCopied] = useState(false);
@@ -597,6 +607,10 @@ const Settings = () => {
       setSaving(true);
 
       try {
+        if (lastSuccessDate && !lastSuccessDate.isValid()) {
+          throw new Error("Last Successful Deployment is not a valid date.");
+        }
+
         // Validate form before saving
         const isValid = validateAllFields();
         if (!isValid) {
@@ -992,15 +1006,12 @@ const Settings = () => {
                     <DateTimePicker
                       label="Last Successful Deployment"
                       format="L HH:mm"
-                      value={
-                        formData["Deployment.LastSuccessDate"]
-                          ? dayjs(formData["Deployment.LastSuccessDate"])
-                          : null
-                      }
+                      value={lastSuccessDate}
                       onChange={(val: Dayjs | null) => {
+                        setLastSuccessDate(val);
                         setFormData((prev) => ({
                           ...prev,
-                          "Deployment.LastSuccessDate": val ? val.toISOString() : "",
+                          "Deployment.LastSuccessDate": toIsoOrNull(val) ?? "",
                         }));
                       }}
                       disabled={cicdEnabled}

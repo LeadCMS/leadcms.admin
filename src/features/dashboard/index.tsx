@@ -57,60 +57,8 @@ import type {
   TopAuthorDto,
   ContentSummaryDto,
 } from "lib/network/swagger-client";
-
-type TimeRange =
-  | "24h"
-  | "7d"
-  | "30d"
-  | "90d"
-  | "6m"
-  | "1y"
-  | "2y"
-  | "3y"
-  | "5y"
-  | "10y"
-  | "all"
-  | "custom";
-type GroupBy = "Day" | "Week" | "Month" | "Quarter" | "Year";
-
-const nowIso = () => new Date().toISOString();
-const addDays = (days: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return d.toISOString();
-};
-const getQuery = (range: TimeRange, groupBy: GroupBy, from: Dayjs | null, to: Dayjs | null) => {
-  if (range === "custom") {
-    if (!from || !to) return null;
-    return { From: from.toDate().toISOString(), To: to.toDate().toISOString(), GroupBy: groupBy };
-  }
-  switch (range) {
-    case "24h":
-      return { From: addDays(-1), To: nowIso(), GroupBy: groupBy };
-    case "7d":
-      return { From: addDays(-7), To: nowIso(), GroupBy: groupBy };
-    case "30d":
-      return { From: addDays(-30), To: nowIso(), GroupBy: groupBy };
-    case "90d":
-      return { From: addDays(-90), To: nowIso(), GroupBy: groupBy };
-    case "6m":
-      return { From: addDays(-182), To: nowIso(), GroupBy: groupBy };
-    case "1y":
-      return { From: addDays(-365), To: nowIso(), GroupBy: groupBy };
-    case "2y":
-      return { From: addDays(-365 * 2), To: nowIso(), GroupBy: groupBy };
-    case "3y":
-      return { From: addDays(-365 * 3), To: nowIso(), GroupBy: groupBy };
-    case "5y":
-      return { From: addDays(-365 * 5), To: nowIso(), GroupBy: groupBy };
-    case "10y":
-      return { From: addDays(-365 * 10), To: nowIso(), GroupBy: groupBy };
-    case "all":
-      // Approximate "All Time" as last 35 years per requirement
-      return { From: addDays(-365 * 35), To: nowIso(), GroupBy: groupBy };
-  }
-  return null;
-};
+import { toIsoOrNull } from "@utils/date";
+import { getQuery, MAX_DATE, MIN_DATE, type GroupBy, type TimeRange } from "./date-range";
 
 const NumberBadge = ({
   value,
@@ -588,8 +536,8 @@ const Dashboard: React.FC = () => {
       setReady(true);
       return;
     }
-    const currentFrom = from ? from.toDate().toISOString() : null;
-    const currentTo = to ? to.toDate().toISOString() : null;
+    const currentFrom = toIsoOrNull(from);
+    const currentTo = toIsoOrNull(to);
     const same =
       tab === (saved.tab ?? "crm") &&
       range === (saved.range ?? "30d") &&
@@ -621,8 +569,8 @@ const Dashboard: React.FC = () => {
       range,
       groupBy,
       useCustom,
-      from: from ? from.toDate().toISOString() : null,
-      to: to ? to.toDate().toISOString() : null,
+      from: toIsoOrNull(from),
+      to: toIsoOrNull(to),
     } as const;
     const same =
       saved &&
@@ -1077,12 +1025,16 @@ const Dashboard: React.FC = () => {
                 <DatePicker
                   label="From"
                   value={from}
+                  minDate={MIN_DATE}
+                  maxDate={MAX_DATE}
                   onChange={setFrom}
                   slotProps={{ textField: { size: "small" } }}
                 />
                 <DatePicker
                   label="To"
                   value={to}
+                  minDate={MIN_DATE}
+                  maxDate={MAX_DATE}
                   onChange={setTo}
                   slotProps={{ textField: { size: "small" } }}
                 />
