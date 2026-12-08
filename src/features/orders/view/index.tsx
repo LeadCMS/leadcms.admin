@@ -1,4 +1,4 @@
-import { SyntheticEvent, useEffect, useMemo, useRef, useState } from "react";
+import { SyntheticEvent, useEffect, useMemo, useState } from "react";
 import {
   Avatar,
   Box,
@@ -28,8 +28,6 @@ import { getWhereFilterQuery } from "@providers/query-provider";
 import { OrderViewOutletContext } from "./types";
 
 type OrderTabValue = "overview" | "items";
-
-const orderDetailsCache = new Map<number, OrderDetailsDto>();
 
 const tabPathMap: Record<OrderTabValue, string> = {
   overview: "details",
@@ -72,7 +70,6 @@ export const OrderViewBase = () => {
   const [tabValue, setTabValue] = useState<OrderTabValue>("overview");
   const [isLoading, setIsLoading] = useState(false);
   const [currencies, setCurrencies] = useState<string[]>([]);
-  const didFetchRef = useRef(false);
 
   const orderIdFromPath = id ? Number(id) : undefined;
   const orderId = useMemo(() => {
@@ -88,13 +85,15 @@ export const OrderViewBase = () => {
     setTabValue(getTabFromPathname(pathname));
   }, [pathname]);
 
-  const fetchOrderItems = async (oid: number) => {
+  const fetchOrderItems = async (oid: number, isCancelled: () => boolean = () => false) => {
     try {
       const { data } = await client.api.orderItemsList({
         query: getWhereFilterQuery("orderId", oid.toString(), "equals"),
       });
+      if (isCancelled()) return;
       setOrderItems(data || []);
     } catch (error) {
+      if (isCancelled()) return;
       showApiError(error, notificationsService, undefined, "Could not retrieve order items.");
     }
   };
@@ -108,44 +107,46 @@ export const OrderViewBase = () => {
   useEffect(() => {
     if (!orderId) return;
 
-    const cached = orderDetailsCache.get(orderId);
-    if (cached) {
-      setOrder(cached);
-      return;
-    }
-
-    if (didFetchRef.current) return;
-    didFetchRef.current = true;
+    let cancelled = false;
     setIsLoading(true);
 
     (async () => {
       try {
         const { data } = await client.api.ordersDetail(orderId);
-        orderDetailsCache.set(orderId, data);
+        if (cancelled) return;
         setOrder(data);
-        await fetchOrderItems(data.id!);
+        await fetchOrderItems(data.id!, () => cancelled);
+        if (cancelled) return;
 
         try {
           const currRes = await client.api.ordersCurrenciesList();
+          if (cancelled) return;
           setCurrencies(currRes.data || []);
         } catch {
           // currencies not critical
         }
+        if (cancelled) return;
 
         if (data.contactId) {
           try {
             const contactRes = await client.api.contactsDetail(data.contactId);
+            if (cancelled) return;
             setContact(contactRes.data);
           } catch {
             // contact may not be accessible
           }
         }
       } catch (error) {
+        if (cancelled) return;
         showApiError(error, notificationsService, undefined, "Could not retrieve order details.");
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     })();
+
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [client, orderId]);
 
