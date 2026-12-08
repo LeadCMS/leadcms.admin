@@ -3,7 +3,7 @@ import { ConfigProvider } from "@providers/config-provider";
 import { ModuleWrapperProvider } from "@providers/module-wrapper-provider";
 import { SidebarProvider } from "@providers/sidebar-provider";
 import { OrdersModule } from "@features/orders/orders-module";
-import { renderWithProviders, screen, waitFor } from "./test-utils";
+import { renderWithProviders, screen, userEvent, waitFor } from "./test-utils";
 
 const contact = { id: 5, email: "ann@example.com", firstName: "Ann", lastName: "Lee" };
 const items = [
@@ -23,7 +23,7 @@ const orderWith = (id: number, orderNumber: string) => ({
   tags: [],
 });
 
-function renderOrderView(id: number, orderNumber: string) {
+function renderOrderView(id: number, orderNumber: string, currencies = ["USD"]) {
   return renderWithProviders(
     <ConfigProvider>
       <SidebarProvider>
@@ -40,7 +40,7 @@ function renderOrderView(id: number, orderNumber: string) {
         "GET /api/config": { entities: [] },
         [`GET /api/orders/${id}`]: orderWith(id, orderNumber),
         "GET /api/order-items": items,
-        "GET /api/orders/currencies": ["USD"],
+        "GET /api/orders/currencies": currencies,
         "GET /api/contacts/5": contact,
       },
     }
@@ -78,4 +78,19 @@ test("shows the order as it is stored when it is opened a second time (#193)", a
   expect(await screen.findByRole("heading", { name: "Order #B-2" })).toBeInTheDocument();
   // let the items, currencies and contact requests of the order settle
   expect(await screen.findByText(/Customer: Ann Lee/)).toBeInTheDocument();
+});
+
+test("a hovered currency of the item dialog is not selected on outside click (#148)", async () => {
+  const user = userEvent.setup();
+  renderOrderView(9, "C-1", ["USD", "EUR"]);
+  await user.click(await screen.findByRole("button", { name: /add item/i }));
+
+  const currency = await screen.findByRole("combobox", { name: "Currency" });
+  const before = (currency as HTMLInputElement).value;
+  await user.click(currency);
+  await user.hover(await screen.findByRole("option", { name: "EUR" }));
+  await user.click(document.body);
+
+  expect(currency).toHaveValue(before);
+  expect(before).not.toBe("EUR");
 });

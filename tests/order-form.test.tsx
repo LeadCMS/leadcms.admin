@@ -29,7 +29,7 @@ function renderOrderEdit() {
       route: "/orders/1/edit",
       api: {
         "GET /api/orders/1": order,
-        "GET /api/orders/currencies": ["USD"],
+        "GET /api/orders/currencies": ["USD", "EUR"],
         "GET /api/contacts": [{ id: 5, firstName: "Ann", lastName: "Lee" }],
         "GET /api/contacts/5": { id: 5, firstName: "Ann", lastName: "Lee" },
         "PATCH /api/orders/1": order,
@@ -97,4 +97,32 @@ test("sends Data as null after the typed value was erased (#192, #202)", async (
   await waitFor(() => expect(api.calls("PATCH", "/api/orders/1")).toHaveLength(1));
   const body = JSON.parse(String(api.calls("PATCH", "/api/orders/1")[0].init.body));
   expect(body.data).toBeNull();
+});
+
+async function openCurrency() {
+  const user = userEvent.setup();
+  renderOrderEdit();
+  await waitFor(() => expect(screen.getByLabelText(/^Ref No/)).toHaveValue("REF-1"));
+  await user.click(screen.getByText("Currency", { selector: "h6, h6 *" }));
+  return { user, currency: await screen.findByRole("combobox", { name: "Currency" }) };
+}
+
+test("a currency hovered in the open list is not selected by a click outside (#148)", async () => {
+  const { user, currency } = await openCurrency();
+
+  await user.click(currency);
+  await user.hover(await screen.findByRole("option", { name: "EUR" }));
+  await user.click(document.body);
+
+  expect(currency).toHaveValue("USD");
+});
+
+test("a currency typed as free text is kept in upper case on blur (#148)", async () => {
+  const { user, currency } = await openCurrency();
+
+  await user.clear(currency);
+  await user.type(currency, "gbp");
+  await user.click(document.body);
+
+  await waitFor(() => expect(currency).toHaveValue("GBP"));
 });
