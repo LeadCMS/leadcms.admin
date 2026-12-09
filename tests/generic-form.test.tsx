@@ -123,3 +123,58 @@ test("a date-time field keeps the form while a date is being typed (#167)", asyn
   // The partial year is kept in the field and not dropped by the form.
   expect(sections[2]).toHaveTextContent("0002");
 });
+
+const startsAt = "2026-06-15T12:30:00.000Z";
+
+const renderDateTimeForm = async () => {
+  const user = userEvent.setup();
+  const schema = {
+    type: "object",
+    properties: {
+      startsAt: { hide: false, type: "string", format: "date-time", title: "Starts At" },
+    },
+  };
+  const updateItemFn = jest.fn().mockResolvedValue({ data: {} });
+  renderWithProviders(
+    <SidebarProvider>
+      <ModuleWrapperProvider>
+        <GenericForm
+          editable
+          mode="update"
+          getItemId={() => 5}
+          getItemFn={() => Promise.resolve({ data: { startsAt } })}
+          updateItemFn={updateItemFn}
+          createItemFn={() => new Promise<never>(() => {})}
+          detailsSchema={schema}
+          updateSchema={schema}
+          createSchema={schema}
+        />
+      </ModuleWrapperProvider>
+    </SidebarProvider>
+  );
+  const section = (name: RegExp) => screen.getByRole("spinbutton", { name });
+  await waitFor(() => expect(section(/year/i)).toHaveTextContent("2026"));
+  // Ctrl+S saves without the focus leaving the field
+  const saveWithShortcut = async () => {
+    await user.keyboard("{Control>}s{/Control}");
+    await waitFor(() => expect(updateItemFn).toHaveBeenCalledTimes(1));
+    return updateItemFn.mock.calls[0][1];
+  };
+  return { user, section, saveWithShortcut };
+};
+
+test("a date-time field with a deleted section saves the date it had (#144)", async () => {
+  const { user, section, saveWithShortcut } = await renderDateTimeForm();
+  await user.click(section(/day/i));
+  await user.keyboard("{Backspace}");
+  const saved = await saveWithShortcut();
+  expect(Date.parse(saved.startsAt)).toBe(Date.parse(startsAt));
+});
+
+test("a date-time field with the year 1800 saves the date it had (#144)", async () => {
+  const { user, section, saveWithShortcut } = await renderDateTimeForm();
+  await user.click(section(/year/i));
+  await user.keyboard("1800");
+  const saved = await saveWithShortcut();
+  expect(Date.parse(saved.startsAt)).toBe(Date.parse(startsAt));
+});

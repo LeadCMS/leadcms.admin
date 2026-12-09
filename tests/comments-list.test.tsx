@@ -23,7 +23,7 @@ const comment = {
   commentableId: 1,
 };
 
-test("Save with a Published At still being typed saves nothing and says why (#167)", async () => {
+test("Save with a Published At still being typed saves the date it had (#167, #144)", async () => {
   const user = userEvent.setup();
   const { api } = renderWithProviders(
     <ConfigProvider>
@@ -40,6 +40,8 @@ test("Save with a Published At still being typed saves nothing and says why (#16
         "GET /api/countries": [],
         "GET /api/continents": [],
         "GET /api/comments/with-statistics": { comments: [comment], statistics: {} },
+        "PATCH /api/comments/3": comment,
+        "GET /api/comments/3": comment,
       },
     }
   );
@@ -51,7 +53,10 @@ test("Save with a Published At still being typed saves nothing and says why (#16
   await user.keyboard("{Backspace}2");
   await user.click(within(dialog).getByRole("button", { name: /save changes/i }));
 
-  expect(await screen.findByText("Published At is not a valid date")).toBeInTheDocument();
-  await waitFor(() => expect(api.calls("PATCH", "/api/comments/3")).toHaveLength(0));
-  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  // Leaving the field put the saved date back, so that is what is sent
+  await waitFor(() => expect(api.calls("PATCH", "/api/comments/3")).toHaveLength(1));
+  const [patch] = api.calls("PATCH", "/api/comments/3");
+  expect(Date.parse(JSON.parse(String(patch.init.body)).publishedAt)).toBe(
+    Date.parse(comment.publishedAt)
+  );
 });

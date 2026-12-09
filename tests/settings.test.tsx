@@ -46,7 +46,7 @@ test("Settings: typing a Last Successful Deployment date keeps the page (#167)",
   expect(sections[2]).toHaveTextContent("0002");
 });
 
-test("Settings: Save with a date still being typed saves nothing (#167)", async () => {
+test("Settings: Save with a half-typed date saves the date it had (#167, #144)", async () => {
   const user = userEvent.setup();
   const { api } = renderWithProviders(
     <ConfigProvider>
@@ -64,6 +64,7 @@ test("Settings: Save with a date still being typed saves nothing (#167)", async 
           { key: "Deployment.LastSuccessDate", value: "2025-03-01T10:00:00Z", type: "string" },
         ],
         "GET /api/media/formats": [],
+        "POST /api/settings/import": { failed: 0 },
       },
     }
   );
@@ -73,6 +74,10 @@ test("Settings: Save with a date still being typed saves nothing (#167)", async 
   await user.keyboard("{Backspace}2");
   await user.click(screen.getByRole("button", { name: /save settings/i }));
 
-  expect(await screen.findByText(/Last Successful Deployment is not a valid date/)).toBeVisible();
-  await waitFor(() => expect(api.calls("POST", "/api/settings/import")).toHaveLength(0));
+  // Leaving the field put the saved date back, so that is what is sent
+  await waitFor(() => expect(api.calls("POST", "/api/settings/import")).toHaveLength(1));
+  const [post] = api.calls("POST", "/api/settings/import");
+  const sent = JSON.parse(String(post.init.body)) as { key: string; value: string }[];
+  const sentDate = sent.find((s) => s.key === "Deployment.LastSuccessDate")?.value ?? "";
+  expect(Date.parse(sentDate)).toBe(Date.parse("2025-03-01T10:00:00Z"));
 });
