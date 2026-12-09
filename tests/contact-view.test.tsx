@@ -5,6 +5,13 @@ import { SidebarProvider } from "@providers/sidebar-provider";
 import { ContactsModule } from "@features/contacts/contacts-module";
 import { renderWithProviders, screen } from "./test-utils";
 
+// ContactsModule loads the view with React.lazy; import it here so that the
+// first findAllByText does not wait for the modules to be compiled.
+beforeAll(async () => {
+  await import("@features/contacts/view");
+  await import("@features/contacts/view/details");
+});
+
 function renderContactView(jobTitle: string) {
   return renderWithProviders(
     <ConfigProvider>
