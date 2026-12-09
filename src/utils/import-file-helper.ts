@@ -1,3 +1,5 @@
+import type { RowHook } from "react-spreadsheet-import/types/types";
+
 interface Validation {
   rule: string;
   errorMessage: string;
@@ -99,4 +101,84 @@ export const getImportFields = (importModel: any) => {
     .filter(Boolean);
 
   return importContactFields;
+};
+
+const getArrayKeys = (importModel: any): string[] =>
+  Object.keys(importModel ?? {}).filter(
+    (key) => importModel[key]?.type === "array" && importModel[key]?.items?.type === "string"
+  );
+
+const splitArrayCell = (cell: string) =>
+  cell
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+/**
+ * A spreadsheet cell is always a string, but an array of strings in the import model (for example
+ * `tags`) must reach the API as an array: split the cell on commas, trim the parts and drop the
+ * empty ones. A cell with nothing left becomes `undefined`.
+ */
+export const convertImportRows = (importModel: any, rows: Record<string, any>[]) => {
+  const arrayKeys = getArrayKeys(importModel);
+
+  if (arrayKeys.length === 0) {
+    return rows;
+  }
+
+  return rows.map((row) => {
+    const converted = { ...row };
+
+    arrayKeys.forEach((key) => {
+      const cell = row[key];
+
+      if (typeof cell !== "string") {
+        return;
+      }
+
+      const items = splitArrayCell(cell);
+
+      converted[key] = items.length > 0 ? items : undefined;
+    });
+
+    return converted;
+  });
+};
+
+/**
+ * Row hook for the "Validate data" step: shows an array cell the way `convertImportRows` will split
+ * it (`"vip, wholesale,, "` becomes `"vip,wholesale"`, a cell with nothing left becomes `""`) and,
+ * when it makes several parts, says so in a note.
+ */
+export const createArrayCellsRowHook = (importModel: any): RowHook<string> => {
+  const arrayKeys = getArrayKeys(importModel);
+
+  return (row, addError) => {
+    const result = { ...row };
+
+    arrayKeys.forEach((key) => {
+      const cell = row[key];
+
+      if (typeof cell !== "string") {
+        return;
+      }
+
+      const items = splitArrayCell(cell);
+
+      result[key] = items.join(",");
+
+      if (items.length === 0) {
+        return;
+      }
+
+      if (items.length > 1) {
+        addError(key, {
+          message: `Will be imported as ${items.length} values: ${items.join(", ")}`,
+          level: "info",
+        });
+      }
+    });
+
+    return result;
+  };
 };
