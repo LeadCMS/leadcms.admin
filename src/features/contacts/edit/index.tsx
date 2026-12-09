@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { ContactDetailsDto, ContactUpdateDto } from "lib/network/swagger-client";
 import { editFormRoute } from "lib/router";
+import { useNotificationsService } from "@hooks";
+import { showApiError } from "@utils/api-error-parser";
 import { useRequestContext } from "providers/request-provider";
 import { useRouteParams } from "typesafe-routes";
 import { ContactForm } from "../form";
 
 export const ContactEdit = () => {
   const { client } = useRequestContext();
+  const { notificationsService } = useNotificationsService();
 
   const { id } = useRouteParams(editFormRoute);
 
@@ -20,8 +23,8 @@ export const ContactEdit = () => {
       try {
         const { data } = await client.api.contactsDetail(id);
         setContact(data);
-      } catch (e) {
-        console.log(e);
+      } catch (error) {
+        showApiError(error, notificationsService, undefined, "Could not retrieve contact details.");
       }
     })();
   }, [client]);

@@ -449,8 +449,13 @@ export const EmailTemplateEdit = ({ readonly }: EmailTemplateEditProps) => {
         } catch {
           setPreloadedTranslations(undefined);
         }
-      } catch (e) {
-        console.error(e);
+      } catch (error) {
+        showApiError(
+          error,
+          notificationsService,
+          undefined,
+          "Could not retrieve email template details."
+        );
       }
     };
     load();
@@ -473,8 +478,13 @@ export const EmailTemplateEdit = ({ readonly }: EmailTemplateEditProps) => {
           setEmailGroupDisplayName(resp.data.emailGroup.name);
         }
         setWasModified(true);
-      } catch (e) {
-        console.error(e);
+      } catch (error) {
+        showApiError(
+          error,
+          notificationsService,
+          undefined,
+          "Could not retrieve email template details."
+        );
       }
     };
     load();

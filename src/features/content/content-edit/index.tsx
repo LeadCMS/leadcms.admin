@@ -901,6 +901,24 @@ export const ContentEdit = (props: ContentEditProps) => {
     }
   };
 
+  // Shows the load error screen for a content that could not be loaded
+  const reportLoadError = (error: unknown) => {
+    const status = (error as { status?: number }).status || 0;
+    setLoadError({
+      status,
+      message: status === 404 ? "Content not found" : "Failed to load content",
+    });
+  };
+
+  // Selects the type and preloads its MDX components; a failed preload is shown to the user
+  const selectTypeAndPreload = async (typeUid: string) => {
+    try {
+      await setContentTypeAndMaybePreload(typeUid);
+    } catch (error) {
+      showApiError(error, notificationsService, undefined, "Could not load MDX components.");
+    }
+  };
+
   // Load existing content for edit mode
   useEffect(() => {
     const loadForEdit = async () => {
@@ -929,12 +947,7 @@ export const ContentEdit = (props: ContentEditProps) => {
             `type: ${content.type}`
         );
       } catch (error) {
-        const status = (error as { status?: number }).status || 0;
-        const is404 = status === 404;
-        setLoadError({
-          status,
-          message: is404 ? "Content not found" : "Failed to load content",
-        });
+        reportLoadError(error);
       } finally {
         contentDataOps.setIsInitialLoading(false);
       }
@@ -948,6 +961,7 @@ export const ContentEdit = (props: ContentEditProps) => {
     const loadForDuplicate = async () => {
       if (!sourceId || !isDuplicateMode) return;
       contentDataOps.setIsInitialLoading(true);
+      setLoadError(null);
       try {
         const content = await contentDataOps.loadContentForDuplication(sourceId);
         // Ensure duplicate is not linked to original
@@ -958,6 +972,8 @@ export const ContentEdit = (props: ContentEditProps) => {
           markContentChanged: true,
           triggerValidation: true,
         });
+      } catch (error) {
+        reportLoadError(error);
       } finally {
         contentDataOps.setIsInitialLoading(false);
       }
@@ -1109,7 +1125,7 @@ export const ContentEdit = (props: ContentEditProps) => {
 
         if (selectedType) {
           contentFormOps.formik.setFieldValue("type", selectedType);
-          await setContentTypeAndMaybePreload(selectedType);
+          await selectTypeAndPreload(selectedType);
           // Apply type defaults for body and flags
           await setContentTypeDefaults(selectedType);
         }
@@ -1265,7 +1281,7 @@ export const ContentEdit = (props: ContentEditProps) => {
                       // Reset preloadedTypeRef to allow new type to be preloaded
                       preloadedTypeRef.current = null;
                       contentFormOps.formik.setFieldValue("type", type);
-                      await setContentTypeAndMaybePreload(type);
+                      await selectTypeAndPreload(type);
                       await setContentTypeDefaults(type);
                     }
                   }}

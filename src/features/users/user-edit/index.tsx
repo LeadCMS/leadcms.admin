@@ -11,6 +11,7 @@ import {
   UserUpdateDto,
   UserDetailsDto,
 } from "@lib/network/swagger-client";
+import { showApiError } from "@utils/api-error-parser";
 import { useModuleWrapperContext } from "@providers/module-wrapper-provider";
 import { useRequestContext } from "@providers/request-provider";
 import { FormikHelpers, useFormik } from "formik";
@@ -177,8 +178,12 @@ export const UserEdit = ({ readonly }: UserEditProps) => {
     }
 
     setBusy(async () => {
-      const resp = await client.api.usersDetail(id);
-      await formik.setValues(resp.data as UserUpdateDto);
+      try {
+        const resp = await client.api.usersDetail(id);
+        await formik.setValues(resp.data as UserUpdateDto);
+      } catch (error) {
+        showApiError(error, notificationsService, undefined, "Could not retrieve user details.");
+      }
     });
   }, [client, id]);
 
