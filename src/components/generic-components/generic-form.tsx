@@ -30,6 +30,7 @@ import { DateTimeView } from "./view-components/datetime-view";
 import { ArrayView } from "./view-components/array-view";
 import { getSectionIcon } from "@components/icon-map";
 import { getModuleNameFromUrl } from "@utils/general-helper";
+import { toIsoOrNull } from "@utils/date";
 
 export interface DtoField {
   editable: boolean;
@@ -354,7 +355,7 @@ export function GenericForm<TView extends BasicTypeForGeneric, TCreate, TUpdate>
             onChangeValue: (newValue: Date | null) => {
               setValues((prevValues) => ({
                 ...prevValues,
-                [field.name]: newValue ? newValue.toISOString() : null,
+                [field.name]: toIsoOrNull(newValue),
               }));
             },
           });

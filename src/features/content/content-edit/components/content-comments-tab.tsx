@@ -24,6 +24,7 @@ import {
 } from "@mui/material";
 import { AlertCircle, CheckCircle2, Clock, Edit, MessageSquare, Reply, Trash2 } from "lucide-react";
 import { DateTimePicker } from "@mui/x-date-pickers";
+import { toIsoOrNull } from "@utils/date";
 import dayjs, { Dayjs } from "dayjs";
 import { useRequestContext } from "@providers/request-provider";
 import { useUserInfo } from "@providers/user-provider";
@@ -227,6 +228,10 @@ export const ContentCommentsTab = ({ contentId }: ContentCommentsTabProps) => {
 
   const handleCommentSave = async () => {
     if (!commentBody.trim() || !commentAuthorName.trim() || !commentAuthorEmail.trim()) return;
+    if (commentPublishedAt && !commentPublishedAt.isValid()) {
+      notificationsService.error("Published At is not a valid date");
+      return;
+    }
 
     setIsSaving(true);
     try {
@@ -238,7 +243,7 @@ export const ContentCommentsTab = ({ contentId }: ContentCommentsTabProps) => {
           authorEmail: commentAuthorEmail,
           status: commentStatus,
           language: commentLanguage,
-          publishedAt: commentPublishedAt ? commentPublishedAt.toISOString() : null,
+          publishedAt: toIsoOrNull(commentPublishedAt),
         };
         if (commentAnswerStatus) {
           updateData.answerStatus = commentAnswerStatus;
@@ -257,7 +262,7 @@ export const ContentCommentsTab = ({ contentId }: ContentCommentsTabProps) => {
           authorEmail: commentAuthorEmail,
           parentId: selectedComment.id || undefined,
           language: commentLanguage,
-          publishedAt: commentPublishedAt ? commentPublishedAt.toISOString() : undefined,
+          publishedAt: toIsoOrNull(commentPublishedAt) ?? undefined,
         };
         await client.api.contentCommentsCreate(contentId, createData);
         notificationsService.success("Reply posted successfully");
