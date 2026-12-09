@@ -23,9 +23,7 @@ import {
   Typography,
 } from "@mui/material";
 import { AlertCircle, CheckCircle2, Clock, Edit, MessageSquare, Reply, Trash2 } from "lucide-react";
-import { DateTimePicker } from "@mui/x-date-pickers";
-import { toIsoOrNull } from "@utils/date";
-import dayjs, { Dayjs } from "dayjs";
+import { DateInput } from "@components/date-input";
 import { useRequestContext } from "@providers/request-provider";
 import { useUserInfo } from "@providers/user-provider";
 import { useConfig } from "@providers/config-provider";
@@ -149,7 +147,7 @@ export const ContentCommentsTab = ({ contentId }: ContentCommentsTabProps) => {
   const [commentStatus, setCommentStatus] = useState<CommentStatus>("Approved");
   const [commentAnswerStatus, setCommentAnswerStatus] = useState<AnswerStatus | null>(null);
   const [commentLanguage, setCommentLanguage] = useState("");
-  const [commentPublishedAt, setCommentPublishedAt] = useState<Dayjs | null>(null);
+  const [commentPublishedAt, setCommentPublishedAt] = useState<string | null>(null);
 
   // Per-row loading flags
   const [statusChangeLoading, setStatusChangeLoading] = useState<{
@@ -201,7 +199,7 @@ export const ContentCommentsTab = ({ contentId }: ContentCommentsTabProps) => {
     setCommentStatus(comment.status || "NotApproved");
     setCommentAnswerStatus(comment.answerStatus || null);
     setCommentLanguage(comment.language || config?.defaultLanguage || "en-US");
-    setCommentPublishedAt(comment.publishedAt ? dayjs(comment.publishedAt) : null);
+    setCommentPublishedAt(comment.publishedAt ?? null);
     setDialogMode("edit");
   };
 
@@ -228,10 +226,6 @@ export const ContentCommentsTab = ({ contentId }: ContentCommentsTabProps) => {
 
   const handleCommentSave = async () => {
     if (!commentBody.trim() || !commentAuthorName.trim() || !commentAuthorEmail.trim()) return;
-    if (commentPublishedAt && !commentPublishedAt.isValid()) {
-      notificationsService.error("Published At is not a valid date");
-      return;
-    }
 
     setIsSaving(true);
     try {
@@ -243,7 +237,7 @@ export const ContentCommentsTab = ({ contentId }: ContentCommentsTabProps) => {
           authorEmail: commentAuthorEmail,
           status: commentStatus,
           language: commentLanguage,
-          publishedAt: toIsoOrNull(commentPublishedAt),
+          publishedAt: commentPublishedAt,
         };
         if (commentAnswerStatus) {
           updateData.answerStatus = commentAnswerStatus;
@@ -262,7 +256,7 @@ export const ContentCommentsTab = ({ contentId }: ContentCommentsTabProps) => {
           authorEmail: commentAuthorEmail,
           parentId: selectedComment.id || undefined,
           language: commentLanguage,
-          publishedAt: toIsoOrNull(commentPublishedAt) ?? undefined,
+          publishedAt: commentPublishedAt ?? undefined,
         };
         await client.api.contentCommentsCreate(contentId, createData);
         notificationsService.success("Reply posted successfully");
@@ -822,12 +816,13 @@ export const ContentCommentsTab = ({ contentId }: ContentCommentsTabProps) => {
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <DateTimePicker
+              <DateInput
+                kind="dateTime"
                 label="Published At"
                 format="L HH:mm"
-                slotProps={{ textField: { fullWidth: true } }}
+                textField={{ fullWidth: true }}
                 value={commentPublishedAt}
-                onChange={(val) => setCommentPublishedAt(val)}
+                onChange={setCommentPublishedAt}
               />
             </Grid>
             {dialogMode === "edit" && (

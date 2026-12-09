@@ -1,13 +1,9 @@
-import dayjs, { type Dayjs } from "dayjs";
-import { toIsoOrNull } from "@utils/date";
+import type { Dayjs } from "dayjs";
+import { isWithinDateRange, toIsoOrNull } from "@utils/date";
 
-// The range the date pickers accept (their default). Core cannot compute with a date far outside it
-// ("un-representable DateTime"), so a custom range is not requested for such a date.
-export const MIN_DATE = dayjs("1900-01-01");
-export const MAX_DATE = dayjs("2099-12-31");
-
-const toQueryIso = (d: Dayjs | null) =>
-  d && !d.isBefore(MIN_DATE, "day") && !d.isAfter(MAX_DATE, "day") ? toIsoOrNull(d) : null;
+// Core cannot compute with a date far outside the range the pickers accept ("un-representable
+// DateTime"), so a custom range is not requested for such a date.
+const toQueryIso = (d: Dayjs | null) => (d && isWithinDateRange(d) ? toIsoOrNull(d) : null);
 
 export type TimeRange =
   | "24h"

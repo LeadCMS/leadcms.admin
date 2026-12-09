@@ -27,7 +27,6 @@ import {
   ProblemDetails,
   ContentTypeDetailsDto,
 } from "@lib/network/swagger-client";
-import { Dayjs } from "dayjs";
 import { ValidateFrontmatterError } from "utils/frontmatter-validator";
 import { validateContentSyntax } from "@utils/syntax-validators";
 import { isRealtimeSyntaxValidationEnabled } from "@utils/config-helpers";
@@ -62,7 +61,7 @@ export interface ContentFormOperations {
   valueUpdate: (event: React.SyntheticEvent<Element, Event>) => void;
   valueUpdateGeneric: (field: string, value: unknown) => void;
   autoCompleteValueUpdate: (field: string, value: unknown) => void;
-  handleDateChange: (field: string, newValue: Dayjs | null) => void;
+  handlePublishedAtChange: (value: string | null) => void;
   onCoverImageChange: (imageUrl: string | null) => void;
   // Auto-save
   isDraftSaving: boolean;
@@ -352,14 +351,10 @@ export const useContentFormOperations = (
     formik.setFieldValue(field, value);
   };
 
-  const handleDateChange = (field: string, newValue: Dayjs | null) => {
+  // DateInput passes only a whole date within its range, or null
+  const handlePublishedAtChange = (value: string | null) => {
     setWasModified(true);
-    if (newValue && newValue.isValid()) {
-      formik.setFieldValue(field, newValue.toISOString());
-    } else {
-      // Handle clearing the date (when newValue is null)
-      formik.setFieldValue(field, null);
-    }
+    formik.setFieldValue("publishedAt", value, false);
   };
 
   const onCoverImageChange = (imageUrl: string | null) => {
@@ -392,7 +387,7 @@ export const useContentFormOperations = (
     valueUpdate,
     valueUpdateGeneric,
     autoCompleteValueUpdate,
-    handleDateChange,
+    handlePublishedAtChange,
     onCoverImageChange,
     isDraftSaving,
     useLivePreview,

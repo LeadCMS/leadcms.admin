@@ -28,9 +28,7 @@ import {
 } from "@mui/material";
 import { ExpandMore } from "@mui/icons-material";
 import { Save, Info, RefreshCw, Copy, Check } from "lucide-react";
-import { DateTimePicker } from "@mui/x-date-pickers";
-import { toIsoOrNull } from "@utils/date";
-import dayjs, { Dayjs } from "dayjs";
+import { DateInput } from "@components/date-input";
 import { ModuleWrapper } from "@components/module-wrapper";
 import { useRequestContext } from "@providers/request-provider";
 import { useNotificationsService } from "@hooks";
@@ -163,15 +161,6 @@ const Settings = () => {
   const [saving, setSaving] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Partial<SettingsFormData>>({});
   const [cicdEnabled, setCicdEnabled] = useState(false);
-  // The picker value is kept apart from the form data: while a date is being typed it is invalid,
-  // the field must keep showing it, and the form data keeps only a valid date or an empty value.
-  const [lastSuccessDate, setLastSuccessDate] = useState<Dayjs | null>(null);
-  const lastSuccessIso = formData["Deployment.LastSuccessDate"];
-  useEffect(() => {
-    if (lastSuccessIso !== (toIsoOrNull(lastSuccessDate) ?? "")) {
-      setLastSuccessDate(lastSuccessIso ? dayjs(lastSuccessIso) : null);
-    }
-  }, [lastSuccessIso]);
   const [secretKeys, setSecretKeys] = useState<Set<string>>(new Set());
   const [apiKeyRevealed, setApiKeyRevealed] = useState(false);
   const [apiKeyCopied, setApiKeyCopied] = useState(false);
@@ -607,10 +596,6 @@ const Settings = () => {
       setSaving(true);
 
       try {
-        if (lastSuccessDate && !lastSuccessDate.isValid()) {
-          throw new Error("Last Successful Deployment is not a valid date.");
-        }
-
         // Validate form before saving
         const isValid = validateAllFields();
         if (!isValid) {
@@ -1003,27 +988,25 @@ const Settings = () => {
                 </Typography>
                 <Grid container spacing={3} marginBottom={4}>
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <DateTimePicker
+                    <DateInput
+                      kind="dateTime"
                       label="Last Successful Deployment"
                       format="L HH:mm"
-                      value={lastSuccessDate}
-                      onChange={(val: Dayjs | null) => {
-                        setLastSuccessDate(val);
+                      value={formData["Deployment.LastSuccessDate"] || null}
+                      onChange={(value) =>
                         setFormData((prev) => ({
                           ...prev,
-                          "Deployment.LastSuccessDate": toIsoOrNull(val) ?? "",
-                        }));
-                      }}
+                          "Deployment.LastSuccessDate": value ?? "",
+                        }))
+                      }
                       disabled={cicdEnabled}
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          size: "small",
-                          helperText: cicdEnabled
-                            ? "Automatically updated by CI/CD on deployment."
-                            : "Date and time of the last production deployment." +
-                              " Used to determine content deployment status.",
-                        },
+                      textField={{
+                        fullWidth: true,
+                        size: "small",
+                        helperText: cicdEnabled
+                          ? "Automatically updated by CI/CD on deployment."
+                          : "Date and time of the last production deployment." +
+                            " Used to determine content deployment status.",
                       }}
                     />
                   </Grid>
