@@ -1,4 +1,4 @@
-import { SyntheticEvent, useEffect, useMemo, useRef, useState } from "react";
+import { SyntheticEvent, useEffect, useMemo, useState } from "react";
 import {
   Avatar,
   Box,
@@ -24,8 +24,6 @@ import { accountFormBreadcrumbLinks } from "../constants";
 import { AccountViewOutletContext } from "./types";
 
 type AccountTabValue = "overview" | "deals";
-
-const accountDetailsCache = new Map<number, AccountDetailsDto>();
 
 const tabPathMap: Record<AccountTabValue, string> = {
   overview: "details",
@@ -58,7 +56,6 @@ export const AccountViewBase = () => {
   const [account, setAccount] = useState<AccountDetailsDto | null>(initialState);
   const [tabValue, setTabValue] = useState<AccountTabValue>("overview");
   const [isLoading, setIsLoading] = useState(false);
-  const didFetchRef = useRef(false);
 
   const accountIdFromPath = id ? Number(id) : undefined;
   const accountId = useMemo(() => {
@@ -99,27 +96,25 @@ export const AccountViewBase = () => {
   useEffect(() => {
     if (!accountId) return;
 
-    const cached = accountDetailsCache.get(accountId);
-    if (cached) {
-      setAccount(cached);
-      return;
-    }
-
-    if (didFetchRef.current) return;
-    didFetchRef.current = true;
+    let cancelled = false;
     setIsLoading(true);
 
     (async () => {
       try {
         const { data } = await client.api.accountsDetail(accountId);
-        accountDetailsCache.set(accountId, data);
+        if (cancelled) return;
         setAccount(data);
       } catch (error) {
+        if (cancelled) return;
         showApiError(error, notificationsService, undefined, "Could not retrieve account details.");
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [client, accountId, notificationsService]);
 
   const handleTabChange = (_event: SyntheticEvent, newValue: AccountTabValue) => {

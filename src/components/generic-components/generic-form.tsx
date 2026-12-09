@@ -8,6 +8,7 @@ import {
 } from "@components/generic-components/common";
 import { useEffect, useState } from "react";
 import { useModuleWrapperContext } from "@providers/module-wrapper-provider";
+import { useErrorDetailsModal } from "@providers/error-details-modal-provider";
 import { Card, CardContent, Grid, Tab, Tabs, Typography, Box } from "@mui/material";
 import {
   NumberEdit,
@@ -21,13 +22,15 @@ import {
 import { validate } from "@components/generic-components/edit-components/validator";
 import { ArrayEdit } from "./edit-components/array-edit";
 import { StyledDivider } from "./index.styled";
-import { useCoreModuleNavigation, useSaveShortcut } from "@hooks";
+import { useCoreModuleNavigation, useNotificationsService, useSaveShortcut } from "@hooks";
+import { showApiError } from "@utils/api-error-parser";
 import { TextView } from "./view-components/text-view";
 import { BoolView } from "./view-components/bool-view";
 import { DateTimeView } from "./view-components/datetime-view";
 import { ArrayView } from "./view-components/array-view";
 import { getSectionIcon } from "@components/icon-map";
 import { getModuleNameFromUrl } from "@utils/general-helper";
+import { toIsoOrNull } from "@utils/date";
 
 export interface DtoField {
   editable: boolean;
@@ -116,6 +119,8 @@ export function GenericForm<TView extends BasicTypeForGeneric, TCreate, TUpdate>
 }: GenericFormProps<TView, TCreate, TUpdate>) {
   const { setBusy, setSaving } = useModuleWrapperContext();
   const handleCoreNavigation = useCoreModuleNavigation();
+  const { notificationsService } = useNotificationsService();
+  const { Show: showErrorModal } = useErrorDetailsModal();
   const [validationResult, setValidationResult] = useState<ValidationResult>();
   const itemId = getItemId();
 
@@ -255,21 +260,19 @@ export function GenericForm<TView extends BasicTypeForGeneric, TCreate, TUpdate>
         }
       });
 
-      if (itemId) {
-        if (!validationResult || !validationResult.errors) {
-          const { data } = await updateItemFn(itemId, saveData, {});
-          setValues((values) => ({ ...values, ...data }));
-          if (shouldClose) {
-            onSaved && onSaved(data);
-          }
+      if (!validationResult || !validationResult.errors) {
+        let data: TView;
+        try {
+          ({ data } = itemId
+            ? await updateItemFn(itemId, saveData, {})
+            : await createItemFn(saveData, {}));
+        } catch (error) {
+          showApiError(error, notificationsService, showErrorModal, "Failed to save.");
+          return;
         }
-      } else {
-        if (!validationResult || !validationResult.errors) {
-          const { data } = await createItemFn(saveData, {});
-          setValues((values) => ({ ...values, ...data }));
-          if (shouldClose) {
-            onSaved && onSaved(data);
-          }
+        setValues((values) => ({ ...values, ...data }));
+        if (shouldClose) {
+          onSaved && onSaved(data);
         }
       }
     });
@@ -352,7 +355,7 @@ export function GenericForm<TView extends BasicTypeForGeneric, TCreate, TUpdate>
             onChangeValue: (newValue: Date | null) => {
               setValues((prevValues) => ({
                 ...prevValues,
-                [field.name]: newValue ? newValue.toISOString() : null,
+                [field.name]: toIsoOrNull(newValue),
               }));
             },
           });

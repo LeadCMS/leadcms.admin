@@ -5,6 +5,7 @@ export const GenericViewDeleteContainer = styled("div")`
 `;
 
 export const ViewListItemText = styled(ListItemText)`
+  overflow-wrap: anywhere;
   .MuiListItemText-primary {
     font-size: ${({ theme }) => theme.typography.body2.fontSize};
     font-weight: 500;

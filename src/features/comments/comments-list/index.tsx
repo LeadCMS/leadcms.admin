@@ -49,6 +49,7 @@ import { showApiError, parseApiError } from "@utils/api-error-parser";
 import { CommentBody } from "@components/comment-body";
 import { CommentDetailsDto } from "@lib/network/swagger-client";
 import { DateTimePicker } from "@mui/x-date-pickers";
+import { toIsoOrNull } from "@utils/date";
 import dayjs, { Dayjs } from "dayjs";
 import { dataListBreadcrumbLinks } from "@utils/constants";
 import { Download, Filter, SortAsc, SortDesc } from "lucide-react";
@@ -400,6 +401,10 @@ export const CommentsList: React.FC = () => {
   // Handle comment save (edit or reply)
   const handleCommentSave = async () => {
     if (!commentBody.trim() || !commentAuthorName.trim() || !commentAuthorEmail.trim()) return;
+    if (commentPublishedAt && !commentPublishedAt.isValid()) {
+      notificationsService.error("Published At is not a valid date");
+      return;
+    }
 
     setIsSaving(true);
     try {
@@ -411,7 +416,7 @@ export const CommentsList: React.FC = () => {
           authorEmail: commentAuthorEmail,
           status: commentStatus,
           language: commentLanguage,
-          publishedAt: commentPublishedAt ? commentPublishedAt.toISOString() : null,
+          publishedAt: toIsoOrNull(commentPublishedAt),
         };
         if (commentAnswerStatus) {
           updateData.answerStatus = commentAnswerStatus;
@@ -438,7 +443,7 @@ export const CommentsList: React.FC = () => {
           status: commentStatus,
           parentId: selectedComment.id || undefined,
           language: commentLanguage,
-          publishedAt: commentPublishedAt ? commentPublishedAt.toISOString() : undefined,
+          publishedAt: toIsoOrNull(commentPublishedAt) ?? undefined,
         };
         if (selectedComment.commentableType) {
           createData.commentableType = selectedComment.commentableType;

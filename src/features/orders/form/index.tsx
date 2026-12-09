@@ -211,7 +211,7 @@ export const OrderForm = ({ order, handleSave, handleDelete, isEdit }: OrderForm
 
   const submitFunc = async (values: OrderDetailsDto) => {
     try {
-      await handleSave(values);
+      await handleSave({ ...values, data: values.data || null });
       if (saveModeRef.current === "close") {
         handleNavigation(CoreModule.orders);
       } else {
@@ -245,7 +245,19 @@ export const OrderForm = ({ order, handleSave, handleDelete, isEdit }: OrderForm
     source: zod.string().nullable().optional(),
     status: zod.enum(["Pending", "Paid", "Cancelled", "Refunded", "Failed"]).nullable().optional(),
     testOrder: zod.boolean().nullable().optional(),
-    data: zod.string().nullable().optional(),
+    data: zod
+      .string()
+      .nullable()
+      .optional()
+      .refine((value) => {
+        if (!value) return true;
+        try {
+          JSON.parse(value);
+          return true;
+        } catch {
+          return false;
+        }
+      }, "Data must be valid JSON"),
     tags: zod.array(zod.string()).nullable().optional(),
     commission: zod.number().nullable().optional(),
     refund: zod.number().nullable().optional(),
@@ -815,6 +827,11 @@ export const OrderForm = ({ order, handleSave, handleDelete, isEdit }: OrderForm
                       placeholder="Enter Data"
                       variant="outlined"
                       onChange={formik.handleChange}
+                      error={formik.touched.data && Boolean(formik.errors.data)}
+                      helperText={
+                        (formik.touched.data && formik.errors.data) ||
+                        'JSON value, for example {"key": "value"}'
+                      }
                       fullWidth
                       size="small"
                       multiline

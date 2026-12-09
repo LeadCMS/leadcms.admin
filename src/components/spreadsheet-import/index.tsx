@@ -4,7 +4,11 @@ import { Result } from "react-spreadsheet-import/types/types";
 import { StyledBackdrop } from "./index.styled";
 import { useCoreModuleNavigation, useNotificationsService } from "@hooks";
 import { showApiError } from "@utils/api-error-parser";
-import { getImportFields } from "utils/import-file-helper";
+import {
+  convertImportRows,
+  createArrayCellsRowHook,
+  getImportFields,
+} from "utils/import-file-helper";
 
 const ReactSpreadsheetImport = lazy(() =>
   import("react-spreadsheet-import").then((m) => ({ default: m.ReactSpreadsheetImport }))
@@ -29,7 +33,7 @@ export const CsvImport = ({ isOpen, onClose, onUpload, object, endRoute }: csvIm
         throw new Error("No valid data selected.");
       }
       setIsUploading(true);
-      await onUpload(data);
+      await onUpload({ ...data, validData: convertImportRows(object, data.validData) });
       handleSuccess();
     } catch (error) {
       showApiError(error, notificationsService, undefined, "Error when importing data.");
@@ -51,6 +55,7 @@ export const CsvImport = ({ isOpen, onClose, onUpload, object, endRoute }: csvIm
           onClose={onClose}
           onSubmit={onSubmit}
           fields={getImportFields(object)}
+          rowHook={createArrayCellsRowHook(object)}
         />
       </Suspense>
       <StyledBackdrop open={isUploading}>
