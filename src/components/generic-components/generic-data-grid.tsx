@@ -12,11 +12,7 @@ import {
   GridRowSelectionModel,
   GridColumnResizeParams,
 } from "@mui/x-data-grid";
-import {
-  defaultFilterLimit,
-  getWhereFilterQuery,
-  totalCountHeaderName,
-} from "@providers/query-provider";
+import { getWhereFilterQuery, totalCountHeaderName } from "@providers/query-provider";
 import {
   DtoSchema,
   camelCaseToTitleCase,
@@ -33,6 +29,9 @@ import React from "react";
 import { BulkDeleteToolbar } from "@components/bulk-delete-toolbar";
 import { useNotificationsService } from "@hooks";
 import { parseApiError } from "@utils/api-error-parser";
+
+/** Rows per page until the user picks another size: the grid shows it and requests it. */
+const defaultPageSize = 25;
 
 export interface GenericDataGridProps<T extends BasicTypeForGeneric> {
   key: string;
@@ -109,7 +108,7 @@ export function GenericDataGrid<T extends BasicTypeForGeneric>(
   );
 
   const defaultFilterState = {
-    filterLimit: defaultFilterLimit,
+    filterLimit: defaultPageSize,
     sortColumn: gridSettings.sortColumn || "id",
     sortOrder: gridSettings.sortOrder || "desc",
     whereFilters: [],
@@ -119,6 +118,7 @@ export function GenericDataGrid<T extends BasicTypeForGeneric>(
   };
 
   const [filterState, setFilterState] = useState<GridDataFilterState>(defaultFilterState);
+  const pageSize = filterState.filterLimit || defaultPageSize;
 
   const actionsColumn: GridColDef = {
     field: "_actions",
@@ -235,7 +235,7 @@ export function GenericDataGrid<T extends BasicTypeForGeneric>(
 
   function getBasicFilterQueryString(filterState: GridDataFilterState): string {
     return (
-      `filter[limit]=${filterState.filterLimit ?? defaultFilterLimit}` +
+      `filter[limit]=${filterState.filterLimit || defaultPageSize}` +
       `&filter[order]=${filterState.sortColumn ?? "id"} ${filterState.sortOrder ?? "desc"}` +
       `&filter[skip]=${filterState.skipLimit ?? 0}`
     );
@@ -256,6 +256,7 @@ export function GenericDataGrid<T extends BasicTypeForGeneric>(
   function getFiltersQueryObject() {
     const query: Record<string, unknown> = {};
 
+    query["filter[limit]"] = pageSize;
     query["filter[order]"] = `${filterState.sortColumn ?? "id"} ${filterState.sortOrder ?? "desc"}`;
     query["filter[skip]"] = filterState.skipLimit ?? 0;
 
@@ -446,17 +447,21 @@ export function GenericDataGrid<T extends BasicTypeForGeneric>(
   }
 
   const handlePaginationModelChange = (model: { page: number; pageSize: number }) => {
-    setFilterState({
-      pageNumber: model.page,
-      skipLimit: model.page * model.pageSize,
-      filterLimit: model.pageSize,
+    setFilterState((prev) => {
+      const page = model.pageSize === (prev.filterLimit || defaultPageSize) ? model.page : 0;
+      return {
+        ...prev,
+        pageNumber: page,
+        skipLimit: page * model.pageSize,
+        filterLimit: model.pageSize,
+      };
     });
   };
 
   const saveGridStateInLocalStorage = () => {
     if (filterState) {
       setGridSettings({
-        filterLimit: filterState.filterLimit || defaultFilterLimit,
+        filterLimit: pageSize,
         skipLimit: filterState.skipLimit || 0,
         searchTerm: searchText,
         sortColumn: filterState.sortColumn || defaultFilterState.sortColumn,
@@ -574,7 +579,7 @@ export function GenericDataGrid<T extends BasicTypeForGeneric>(
           pagination
           paginationModel={{
             page: filterState.pageNumber || 0,
-            pageSize: filterState.filterLimit || 25,
+            pageSize,
           }}
           paginationMode="server"
           onPaginationModelChange={handlePaginationModelChange}
