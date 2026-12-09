@@ -1,4 +1,4 @@
-import { SyntheticEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { SyntheticEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
   Avatar,
   Box,
@@ -26,8 +26,6 @@ import { ENTITY_KEYS, hasEntity } from "@utils/entity-availability";
 import { ContactViewOutletContext } from "./types";
 
 type ContactTabValue = "overview" | "communications" | "orders" | "deals";
-
-const contactDetailsCache = new Map<number, ContactDetailsDto>();
 
 const tabPathMap: Record<ContactTabValue, string> = {
   overview: "details",
@@ -82,7 +80,6 @@ export const ContactBase = () => {
   const [contact, setContact] = useState<ContactDetailsDto | null>(initialContactState);
   const [tabValue, setTabValue] = useState<ContactTabValue>("overview");
   const [isLoading, setIsLoading] = useState(false);
-  const didFetchRef = useRef(false);
 
   const contactIdFromPath = id ? Number(id) : undefined;
   const contactId = useMemo(() => {
@@ -128,7 +125,7 @@ export const ContactBase = () => {
   }, [contact, initialContactState]);
 
   const loadContact = useCallback(
-    async (targetId: number) => {
+    async (targetId: number, isCancelled: () => boolean = () => false) => {
       setIsLoading(true);
       try {
         const includeRelationsPath =
@@ -144,12 +141,13 @@ export const ContactBase = () => {
         } as unknown as RequestParams;
 
         const { data } = await client.api.contactsDetail(targetId, paramsWithIncludes);
-        contactDetailsCache.set(targetId, data);
+        if (isCancelled()) return;
         setContact(data);
       } catch (error) {
+        if (isCancelled()) return;
         showApiError(error, notificationsService, undefined, "Could not retrieve contact details.");
       } finally {
-        setIsLoading(false);
+        if (!isCancelled()) setIsLoading(false);
       }
     },
     [client, hasSequences, notificationsService]
@@ -163,16 +161,12 @@ export const ContactBase = () => {
   useEffect(() => {
     if (!contactId) return;
 
-    const cachedContact = contactDetailsCache.get(contactId);
-    if (cachedContact) {
-      setContact(cachedContact);
-      return;
-    }
+    let cancelled = false;
+    loadContact(contactId, () => cancelled);
 
-    if (didFetchRef.current) return;
-
-    didFetchRef.current = true;
-    loadContact(contactId);
+    return () => {
+      cancelled = true;
+    };
   }, [contactId, loadContact]);
 
   const handleTabChange = (_event: SyntheticEvent, newValue: ContactTabValue) => {
