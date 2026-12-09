@@ -33,8 +33,7 @@ import zod from "zod";
 import { toFormikValidationSchema } from "zod-formik-adapter";
 import { execSubmitWithToast } from "utils/formik-helper";
 import { useErrorDetailsModal } from "@providers/error-details-modal-provider";
-import { DateField } from "@mui/x-date-pickers";
-import dayjs, { Dayjs } from "dayjs";
+import { DateInput } from "@components/date-input";
 import { useConfig } from "@providers/config-provider";
 import { prefixOptions, timezones } from "utils/constants";
 import { execDeleteWithToast } from "utils/general-helper";
@@ -321,12 +320,6 @@ export const ContactForm = ({ contact, handleSave, handleDelete, isEdit }: Conta
     const socialMedia = { ...formik.values.socialMedia } as SocialMedia;
     socialMedia[key] = e.target.value;
     formik.setFieldValue("socialMedia", socialMedia);
-  };
-
-  const handleDateChange = (newValue: Dayjs | null) => {
-    if (newValue) {
-      formik.setFieldValue("birthday", newValue);
-    }
   };
 
   const handleCancel = () => {
@@ -744,15 +737,14 @@ export const ContactForm = ({ contact, handleSave, handleDelete, isEdit }: Conta
                   />
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <DateField
+                  <DateInput
+                    kind="field"
                     disabled={isLoading || formik.isSubmitting}
                     label="Birthday"
                     format="MM-DD-YYYY"
-                    size="small"
-                    fullWidth
-                    variant="outlined"
-                    value={(formik.values.birthday && dayjs(formik.values.birthday)) || null}
-                    onChange={(newValue) => handleDateChange(newValue)}
+                    textField={{ size: "small", fullWidth: true }}
+                    value={formik.values.birthday ?? null}
+                    onChange={(value) => formik.setFieldValue("birthday", value)}
                   />
                 </Grid>
               </Grid>

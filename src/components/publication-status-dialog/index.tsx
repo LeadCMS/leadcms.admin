@@ -20,6 +20,8 @@ import { DatePicker } from "@mui/x-date-pickers";
 import { Calendar, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import dayjs, { Dayjs } from "dayjs";
+import { MAX_DATE } from "@utils/date";
+import { isAcceptedDate } from "@components/date-input/date-input-state";
 
 export type PublicationStatus = "draft" | "published" | "planned";
 
@@ -91,9 +93,20 @@ export const PublicationStatusDialog = ({
     onConfirm(selectedStatus, finalPublishedAt, dontShowAgain);
   };
 
-  const isPlannedDateValid =
-    selectedStatus !== "planned" ||
-    (publishedAt && publishedAt.startOf("day").isAfter(dayjs().startOf("day")));
+  const getPlannedDateError = () => {
+    if (selectedStatus !== "planned") return undefined;
+    if (!publishedAt || !publishedAt.startOf("day").isAfter(dayjs().startOf("day"))) {
+      return "Please select a future date";
+    }
+    // A date after the picker's maxDate is shown with an error, but dayjs still reports it as
+    // valid: it must not be confirmed either
+    if (!isAcceptedDate(publishedAt)) {
+      return `Please select a date no later than ${MAX_DATE.format("L")}`;
+    }
+    return undefined;
+  };
+  const plannedDateError = getPlannedDateError();
+  const isPlannedDateValid = !plannedDateError;
 
   const getStatusDescription = () => {
     switch (selectedStatus) {
@@ -209,10 +222,11 @@ export const PublicationStatusDialog = ({
                   textField: {
                     fullWidth: true,
                     error: !isPlannedDateValid,
-                    helperText: !isPlannedDateValid ? "Please select a future date" : undefined,
+                    helperText: plannedDateError,
                   },
                 }}
                 minDate={dayjs().add(1, "day")}
+                maxDate={MAX_DATE}
               />
             </Box>
           )}

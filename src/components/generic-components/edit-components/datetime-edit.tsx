@@ -1,8 +1,10 @@
 import { ReactNode } from "react";
 import { EditProps } from "@components/generic-components/edit-components/common";
-import { DateField } from "@mui/x-date-pickers";
-import dayjs from "dayjs";
+import { DateInput } from "@components/date-input";
+import { toIsoOrNull } from "@utils/date";
 
+// The generic form calls this as a function, so it must not use hooks itself: DateInput, which
+// does, is rendered as its own element
 export const DatetimeEdit = ({
   label,
   example,
@@ -12,17 +14,14 @@ export const DatetimeEdit = ({
 }: EditProps<Date>): ReactNode => {
   return (
     <div title={example}>
-      <DateField
-        disabled={disabled}
+      <DateInput
+        kind="field"
         label={label}
         format="L HH:mm"
-        size={"small"}
-        fullWidth
-        variant="outlined"
-        value={value ? dayjs(value) : null}
-        onChange={(newValue) => {
-          onChangeValue && onChangeValue(newValue ? newValue.toDate() : null);
-        }}
+        disabled={disabled}
+        textField={{ size: "small", fullWidth: true }}
+        value={toIsoOrNull(value)}
+        onChange={(next) => onChangeValue(next ? new Date(next) : null)}
       />
     </div>
   );

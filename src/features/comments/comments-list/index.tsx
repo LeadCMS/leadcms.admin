@@ -48,9 +48,7 @@ import { useNotificationsService } from "@hooks";
 import { showApiError, parseApiError } from "@utils/api-error-parser";
 import { CommentBody } from "@components/comment-body";
 import { CommentDetailsDto } from "@lib/network/swagger-client";
-import { DateTimePicker } from "@mui/x-date-pickers";
-import { toIsoOrNull } from "@utils/date";
-import dayjs, { Dayjs } from "dayjs";
+import { DateInput } from "@components/date-input";
 import { dataListBreadcrumbLinks } from "@utils/constants";
 import { Download, Filter, SortAsc, SortDesc } from "lucide-react";
 import InfiniteScroll from "react-infinite-scroll-component";
@@ -131,7 +129,7 @@ export const CommentsList: React.FC = () => {
     "Unanswered" | "Answered" | "Closed" | null
   >(null);
   const [commentLanguage, setCommentLanguage] = useState("");
-  const [commentPublishedAt, setCommentPublishedAt] = useState<Dayjs | null>(null);
+  const [commentPublishedAt, setCommentPublishedAt] = useState<string | null>(null);
 
   // Filtering and pagination
   const [totalCount, setTotalCount] = useState(0);
@@ -394,17 +392,13 @@ export const CommentsList: React.FC = () => {
     setCommentStatus(comment.status || "NotApproved");
     setCommentAnswerStatus(comment.answerStatus || null);
     setCommentLanguage(comment.language || config?.defaultLanguage || "en-US");
-    setCommentPublishedAt(comment.publishedAt ? dayjs(comment.publishedAt) : null);
+    setCommentPublishedAt(comment.publishedAt ?? null);
     setDialogMode("edit");
   };
 
   // Handle comment save (edit or reply)
   const handleCommentSave = async () => {
     if (!commentBody.trim() || !commentAuthorName.trim() || !commentAuthorEmail.trim()) return;
-    if (commentPublishedAt && !commentPublishedAt.isValid()) {
-      notificationsService.error("Published At is not a valid date");
-      return;
-    }
 
     setIsSaving(true);
     try {
@@ -416,7 +410,7 @@ export const CommentsList: React.FC = () => {
           authorEmail: commentAuthorEmail,
           status: commentStatus,
           language: commentLanguage,
-          publishedAt: toIsoOrNull(commentPublishedAt),
+          publishedAt: commentPublishedAt,
         };
         if (commentAnswerStatus) {
           updateData.answerStatus = commentAnswerStatus;
@@ -443,7 +437,7 @@ export const CommentsList: React.FC = () => {
           status: commentStatus,
           parentId: selectedComment.id || undefined,
           language: commentLanguage,
-          publishedAt: toIsoOrNull(commentPublishedAt) ?? undefined,
+          publishedAt: commentPublishedAt ?? undefined,
         };
         if (selectedComment.commentableType) {
           createData.commentableType = selectedComment.commentableType;
@@ -1429,12 +1423,13 @@ export const CommentsList: React.FC = () => {
             </Grid>
 
             <Grid size={{ xs: 12, sm: 6 }}>
-              <DateTimePicker
+              <DateInput
+                kind="dateTime"
                 label="Published At"
                 format="L HH:mm"
-                slotProps={{ textField: { fullWidth: true } }}
+                textField={{ fullWidth: true }}
                 value={commentPublishedAt}
-                onChange={(val) => setCommentPublishedAt(val)}
+                onChange={setCommentPublishedAt}
               />
             </Grid>
 

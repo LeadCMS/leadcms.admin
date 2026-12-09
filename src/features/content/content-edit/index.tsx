@@ -36,6 +36,7 @@ import {
   ContentChangeLog,
   ContentCommentsTab,
 } from "./components";
+import { DateInput } from "@components/date-input";
 import { UnifiedAIProgress } from "@components/unified-ai-progress";
 import { AIDraftDialog, TokenEstimation } from "@components/ai-draft-dialog";
 import { AIEditDialog } from "@components/ai-edit-dialog";
@@ -83,8 +84,6 @@ import { RemoteAutocomplete } from "@components/remote-autocomplete";
 import { RemoteValues } from "@components/remote-autocomplete/types";
 import { LanguageSelect } from "@components/language-select";
 import { MaskedSlugInput } from "@components/masked-slug-input";
-import { DatePicker } from "@mui/x-date-pickers";
-import dayjs from "dayjs";
 import MonacoEditor, { loader } from "@monaco-editor/react";
 import { openSitePreview } from "utils/preview-helper";
 
@@ -1908,23 +1907,13 @@ export const ContentEdit = (props: ContentEditProps) => {
                         />
                       </Grid>
                       <Grid size={{ xs: 12, sm: 4 }}>
-                        <DatePicker
+                        <DateInput
                           label="Published At"
+                          value={contentFormOps.formik.values.publishedAt ?? null}
+                          onChange={contentFormOps.handlePublishedAtChange}
                           disabled={props.readonly}
-                          value={
-                            contentFormOps.formik.values.publishedAt
-                              ? dayjs(contentFormOps.formik.values.publishedAt)
-                              : null
-                          }
-                          onChange={(newValue) =>
-                            contentFormOps.handleDateChange("publishedAt", newValue)
-                          }
-                          slotProps={{
-                            textField: { fullWidth: true },
-                            actionBar: {
-                              actions: ["clear"],
-                            },
-                          }}
+                          clearable
+                          textField={{ fullWidth: true }}
                         />
                       </Grid>
                     </Grid>
