@@ -178,3 +178,11 @@ test("a date-time field with the year 1800 saves the date it had (#144)", async 
   const saved = await saveWithShortcut();
   expect(Date.parse(saved.startsAt)).toBe(Date.parse(startsAt));
 });
+
+test("shows the error when the item cannot be loaded (#165)", async () => {
+  renderLinksModule("/links/1/edit", {
+    "GET /api/links/1": reply(500, { title: "Database is down" }),
+  });
+
+  expect(await screen.findByText("Database is down")).toBeInTheDocument();
+});
