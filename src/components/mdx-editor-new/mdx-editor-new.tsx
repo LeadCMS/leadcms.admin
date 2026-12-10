@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import React from "react";
-import { Box, Grid, IconButton, Drawer, Typography, Chip } from "@mui/material";
+import { Box, Grid, IconButton, Drawer, Typography, Chip, GlobalStyles } from "@mui/material";
 import { Component, ImagePlus } from "lucide-react";
 import {
   MDXEditor,
@@ -58,6 +58,9 @@ import { toast } from "react-toastify";
 
 import "@mdxeditor/editor/style.css";
 import "./styles.css";
+
+// MDXEditor also puts this class on its popup container in <body>.
+const EDITOR_CLASS_NAME = "mdx-editor-new";
 
 const MDXEditorNew = ({
   value,
@@ -549,6 +552,13 @@ const MDXEditorNew = ({
 
   return (
     <div className="mdx-editor-container" ref={editorContainerRef}>
+      {/* MDXEditor appends its popup container (link dialog, image dialog, selects) to <body>,
+          below the sidebar drawer. Lift it above the drawer and keep it under MUI modals. */}
+      <GlobalStyles
+        styles={(theme) => ({
+          [`.mdxeditor-popup-container.${EDITOR_CLASS_NAME}`]: { zIndex: theme.zIndex.modal - 1 },
+        })}
+      />
       <Grid container sx={{ height: editorHeight }}>
         {/* Editor Section - Full width when no preview available, half width when enabled */}
         <Grid
@@ -599,7 +609,7 @@ const MDXEditorNew = ({
                 incrementListMarker: true,
                 listItemIndent: "one",
               }}
-              className="mdx-editor-new"
+              className={EDITOR_CLASS_NAME}
               plugins={[
                 // Enable diff/source mode plugin - start in source mode for custom components
                 diffSourcePlugin({
