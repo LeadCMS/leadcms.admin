@@ -804,267 +804,274 @@ const ItemCard = ({
   }
 
   return (
-    <Card
-      sx={{
-        display: "flex",
-        flexDirection: "column",
-        height: 420 + extraCardHeight,
-        borderRadius: 3,
-        overflow: "hidden",
-        boxShadow: 1,
-        cursor: "pointer",
-        transition: "box-shadow 0.2s",
-        "&:hover": { boxShadow: 6 },
-      }}
-      variant="outlined"
-      onClick={onClickEdit}
-    >
-      <Box
+    <>
+      <Card
         sx={{
-          position: "relative",
-          height: 180,
-          flexShrink: 0,
-          width: "100%",
+          display: "flex",
+          flexDirection: "column",
+          height: 420 + extraCardHeight,
+          borderRadius: 3,
           overflow: "hidden",
+          boxShadow: 1,
+          cursor: "pointer",
+          transition: "box-shadow 0.2s",
+          "&:hover": { boxShadow: 6 },
         }}
+        variant="outlined"
+        onClick={onClickEdit}
       >
-        {item.type && (
-          <Chip
-            label={idToDisplayName(item.type)}
-            size="small"
-            sx={{
-              position: "absolute",
-              top: 16,
-              left: 16,
-              zIndex: 2,
-              fontWeight: 700,
-              fontSize: 12,
-              height: 24,
-              borderRadius: 1,
-              backgroundColor: getTypeColor(item.type, theme),
-              color: theme.palette.getContrastText(getTypeColor(item.type, theme)),
-              boxShadow: 1,
-            }}
-          />
-        )}
-        {/* Content status chip */}
-        <Tooltip title={publishedTooltipTitle} disableHoverListener={!publishedTooltipTitle} arrow>
-          <Chip
-            label={contentStatus.status}
-            color={contentStatus.color}
-            variant="filled"
-            size="small"
-            sx={{
-              position: "absolute",
-              top: 16,
-              right: 16,
-              zIndex: 2,
-              fontWeight: 700,
-              fontSize: 12,
-              height: 24,
-              borderRadius: 1,
-              boxShadow: 1,
-            }}
-          />
-        </Tooltip>
-        {item.coverImageUrl ? (
-          <CardMedia
-            component="img"
-            image={getContentCoverImageUrl(
-              item.coverImageUrl,
-              item.updatedAt || item.createdAt || undefined
-            )}
-            alt={item.coverImageAlt || item.title || ""}
-            sx={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              transition: "transform 0.3s cubic-bezier(.4,2,.6,1)",
-              "&:hover": {
-                transform: "scale(1.05)",
-              },
-            }}
-          />
-        ) : (
-          <Box
-            sx={{
-              width: "100%",
-              height: "100%",
-              bgcolor: coverColors.bg,
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "flex-end",
-              p: 3,
-              pt: 6,
-            }}
-          >
-            <Typography
-              variant="h6"
+        <Box
+          sx={{
+            position: "relative",
+            height: 180,
+            flexShrink: 0,
+            width: "100%",
+            overflow: "hidden",
+          }}
+        >
+          {item.type && (
+            <Chip
+              label={idToDisplayName(item.type)}
+              size="small"
               sx={{
-                color: coverColors.text,
+                position: "absolute",
+                top: 16,
+                left: 16,
+                zIndex: 2,
                 fontWeight: 700,
-                lineHeight: 1.3,
-                display: "-webkit-box",
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: "vertical",
-                overflow: "hidden",
+                fontSize: 12,
+                height: 24,
+                borderRadius: 1,
+                backgroundColor: getTypeColor(item.type, theme),
+                color: theme.palette.getContrastText(getTypeColor(item.type, theme)),
+                boxShadow: 1,
+              }}
+            />
+          )}
+          {/* Content status chip */}
+          <Tooltip
+            title={publishedTooltipTitle}
+            disableHoverListener={!publishedTooltipTitle}
+            arrow
+          >
+            <Chip
+              label={contentStatus.status}
+              color={contentStatus.color}
+              variant="filled"
+              size="small"
+              sx={{
+                position: "absolute",
+                top: 16,
+                right: 16,
+                zIndex: 2,
+                fontWeight: 700,
+                fontSize: 12,
+                height: 24,
+                borderRadius: 1,
+                boxShadow: 1,
+              }}
+            />
+          </Tooltip>
+          {item.coverImageUrl ? (
+            <CardMedia
+              component="img"
+              image={getContentCoverImageUrl(
+                item.coverImageUrl,
+                item.updatedAt || item.createdAt || undefined
+              )}
+              alt={item.coverImageAlt || item.title || ""}
+              sx={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                transition: "transform 0.3s cubic-bezier(.4,2,.6,1)",
+                "&:hover": {
+                  transform: "scale(1.05)",
+                },
+              }}
+            />
+          ) : (
+            <Box
+              sx={{
+                width: "100%",
+                height: "100%",
+                bgcolor: coverColors.bg,
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "flex-end",
+                p: 3,
+                pt: 6,
               }}
             >
-              {item.title}
-            </Typography>
-            {item.category && (
               <Typography
-                variant="caption"
+                variant="h6"
                 sx={{
                   color: coverColors.text,
-                  opacity: 0.7,
-                  mt: 0.5,
+                  fontWeight: 700,
+                  lineHeight: 1.3,
+                  display: "-webkit-box",
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: "vertical",
+                  overflow: "hidden",
                 }}
               >
-                {item.category}
+                {item.title}
               </Typography>
-            )}
-          </Box>
-        )}
-      </Box>
-      <CardContent sx={{ display: "flex", flexDirection: "column", flexGrow: 1, p: 4, pb: 3 }}>
-        <Box display="flex" alignItems="center" gap={1} mb={2.5}>
-          <Typography variant="caption" color="text.secondary">
-            {metaDateLabel}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {metaDateValue}
-          </Typography>
+              {item.category && (
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: coverColors.text,
+                    opacity: 0.7,
+                    mt: 0.5,
+                  }}
+                >
+                  {item.category}
+                </Typography>
+              )}
+            </Box>
+          )}
         </Box>
-        <Typography
-          gutterBottom
-          variant="subtitle1"
-          fontWeight={600}
-          component="div"
-          sx={{
-            mb: 2,
-            lineHeight: 1.3,
-            minHeight: "2.6em",
-            display: "-webkit-box",
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: "vertical",
-            overflow: "hidden",
-          }}
-        >
-          {item.title}
-        </Typography>
-
-        {/* Language Badges */}
-        <Box sx={{ mb: 2 }}>
-          <ContentLanguageBadges content={item} compact={true} shape="square" />
-        </Box>
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{
-            mb: 2,
-            display: "-webkit-box",
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: "vertical",
-            overflow: "hidden",
-          }}
-        >
-          {item.description}
-        </Typography>
-        <Box
-          onClick={(e) => e.stopPropagation()}
-          sx={{
-            mt: "auto",
-            display: "flex",
-            alignItems: "center",
-            gap: 0.5,
-            minWidth: 0,
-            px: 1.5,
-            py: 0.5,
-            borderRadius: 2,
-            backgroundColor: "action.hover",
-          }}
-        >
-          <Tooltip title={slug} placement="top-start" arrow>
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{
-                flexGrow: 1,
-                minWidth: 0,
-                fontFamily: "monospace",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                userSelect: "text",
-                cursor: "text",
-              }}
-            >
-              {slug}
+        <CardContent sx={{ display: "flex", flexDirection: "column", flexGrow: 1, p: 4, pb: 3 }}>
+          <Box display="flex" alignItems="center" gap={1} mb={2.5}>
+            <Typography variant="caption" color="text.secondary">
+              {metaDateLabel}
             </Typography>
-          </Tooltip>
-          <Tooltip title={slugCopied ? "Copied!" : "Copy slug"} placement="top">
-            <IconButton size="small" onClick={handleCopySlug} sx={{ flexShrink: 0 }}>
-              <Copy size={12} />
-            </IconButton>
-          </Tooltip>
-        </Box>
-      </CardContent>
-      <CardActions
-        sx={{ justifyContent: "space-between", pl: 4, pr: 4, pt: 0, pb: 3 }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <Box display="flex" alignItems="center" gap={1.5} minWidth={0}>
-          <Typography variant="body2" color="text.secondary" noWrap title={item.author}>
-            {item.author}
-          </Typography>
-        </Box>
-        <Box display="flex" gap={1.5} flexShrink={0}>
-          <Tooltip title="Edit">
-            <IconButton size="small" onClick={onClickEdit}>
-              <Edit fontSize="small" />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="More">
-            <IconButton size="small" onClick={handleMenuOpen}>
-              <MoreHorizontal size={20} />
-            </IconButton>
-          </Tooltip>
-          <Menu
-            anchorEl={anchorEl}
-            open={open}
-            onClose={handleMenuClose}
-            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-            transformOrigin={{ vertical: "top", horizontal: "right" }}
+            <Typography variant="caption" color="text.secondary">
+              {metaDateValue}
+            </Typography>
+          </Box>
+          <Typography
+            gutterBottom
+            variant="subtitle1"
+            fontWeight={600}
+            component="div"
+            sx={{
+              mb: 2,
+              lineHeight: 1.3,
+              minHeight: "2.6em",
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+              overflow: "hidden",
+            }}
           >
-            {hasSitePreview && (
-              <MenuItem onClick={handlePreview}>
-                <ExternalLink size={16} style={{ marginRight: 8 }} />
-                Preview on Site
-              </MenuItem>
-            )}
-            <MenuItem onClick={onClickEdit}>
-              <Edit size={16} style={{ marginRight: 8 }} />
-              Edit
-            </MenuItem>
-            <MenuItem onClick={handleDuplicate}>
-              <Copy size={16} style={{ marginRight: 8 }} />
-              Duplicate
-            </MenuItem>
-            {hasMultipleLanguages && (
-              <MenuItem onClick={handleTranslateClick}>
-                <Languages size={16} style={{ marginRight: 8 }} />
-                Translate
-              </MenuItem>
-            )}
-            <MenuItem onClick={handleDelete} sx={{ color: "error.main" }}>
-              <Trash2 size={16} style={{ marginRight: 8 }} />
-              Delete
-            </MenuItem>
-          </Menu>
-        </Box>
-      </CardActions>
+            {item.title}
+          </Typography>
 
+          {/* Language Badges: they navigate on their own, so the click must not reach the card */}
+          <Box sx={{ mb: 2, width: "fit-content" }} onClick={(e) => e.stopPropagation()}>
+            <ContentLanguageBadges content={item} compact={true} shape="square" />
+          </Box>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{
+              mb: 2,
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+              overflow: "hidden",
+            }}
+          >
+            {item.description}
+          </Typography>
+          <Box
+            onClick={(e) => e.stopPropagation()}
+            sx={{
+              mt: "auto",
+              display: "flex",
+              alignItems: "center",
+              gap: 0.5,
+              minWidth: 0,
+              px: 1.5,
+              py: 0.5,
+              borderRadius: 2,
+              backgroundColor: "action.hover",
+            }}
+          >
+            <Tooltip title={slug} placement="top-start" arrow>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{
+                  flexGrow: 1,
+                  minWidth: 0,
+                  fontFamily: "monospace",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  userSelect: "text",
+                  cursor: "text",
+                }}
+              >
+                {slug}
+              </Typography>
+            </Tooltip>
+            <Tooltip title={slugCopied ? "Copied!" : "Copy slug"} placement="top">
+              <IconButton size="small" onClick={handleCopySlug} sx={{ flexShrink: 0 }}>
+                <Copy size={12} />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        </CardContent>
+        <CardActions
+          sx={{ justifyContent: "space-between", pl: 4, pr: 4, pt: 0, pb: 3 }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <Box display="flex" alignItems="center" gap={1.5} minWidth={0}>
+            <Typography variant="body2" color="text.secondary" noWrap title={item.author}>
+              {item.author}
+            </Typography>
+          </Box>
+          <Box display="flex" gap={1.5} flexShrink={0}>
+            <Tooltip title="Edit">
+              <IconButton size="small" onClick={onClickEdit}>
+                <Edit fontSize="small" />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title="More">
+              <IconButton size="small" onClick={handleMenuOpen}>
+                <MoreHorizontal size={20} />
+              </IconButton>
+            </Tooltip>
+            <Menu
+              anchorEl={anchorEl}
+              open={open}
+              onClose={handleMenuClose}
+              anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+              transformOrigin={{ vertical: "top", horizontal: "right" }}
+            >
+              {hasSitePreview && (
+                <MenuItem onClick={handlePreview}>
+                  <ExternalLink size={16} style={{ marginRight: 8 }} />
+                  Preview on Site
+                </MenuItem>
+              )}
+              <MenuItem onClick={onClickEdit}>
+                <Edit size={16} style={{ marginRight: 8 }} />
+                Edit
+              </MenuItem>
+              <MenuItem onClick={handleDuplicate}>
+                <Copy size={16} style={{ marginRight: 8 }} />
+                Duplicate
+              </MenuItem>
+              {hasMultipleLanguages && (
+                <MenuItem onClick={handleTranslateClick}>
+                  <Languages size={16} style={{ marginRight: 8 }} />
+                  Translate
+                </MenuItem>
+              )}
+              <MenuItem onClick={handleDelete} sx={{ color: "error.main" }}>
+                <Trash2 size={16} style={{ marginRight: 8 }} />
+                Delete
+              </MenuItem>
+            </Menu>
+          </Box>
+        </CardActions>
+      </Card>
+
+      {/* Outside the Card: events from the dialog's portal still bubble through the React tree */}
       {hasMultipleLanguages && (
         <TranslateDialog
           open={translateDialogOpen}
@@ -1074,7 +1081,7 @@ const ItemCard = ({
           originalTitle={item.title}
         />
       )}
-    </Card>
+    </>
   );
 };
 
