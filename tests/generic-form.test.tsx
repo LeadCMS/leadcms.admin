@@ -142,7 +142,7 @@ const renderDateTimeForm = async () => {
           editable
           mode="update"
           getItemId={() => 5}
-          getItemFn={() => Promise.resolve({ data: { startsAt } })}
+          getItemFn={jest.fn().mockResolvedValue({ data: { startsAt } })}
           updateItemFn={updateItemFn}
           createItemFn={() => new Promise<never>(() => {})}
           detailsSchema={schema}

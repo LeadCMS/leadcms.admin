@@ -83,10 +83,10 @@ describe("createArrayCellsRowHook", () => {
     );
   });
 
-  it("keeps a cell with one part and adds no note (#204)", () => {
+  it("keeps a cell with one part and adds no note (#204)", async () => {
     const addError = jest.fn();
 
-    const row = hook()({ refNo: "R-1", tags: " vip " }, addError, []);
+    const row = await hook()({ refNo: "R-1", tags: " vip " }, addError, []);
 
     expect(row.tags).toBe("vip");
     expect(addError).not.toHaveBeenCalled();

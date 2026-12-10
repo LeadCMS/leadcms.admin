@@ -5,9 +5,11 @@ module.exports = {
   roots: ["<rootDir>/src", "<rootDir>/tests"],
   testMatch: ["**/__tests__/**/*.(ts|tsx)", "**/?(*.)+(spec|test).(ts|tsx)"],
   transform: {
-    // diagnostics are off on purpose: `tsc` and ts-jest type-checking currently fail on
-    // existing src/ errors (e.g. components/error-details Fade props) and on TS 4.9 vs newer
-    // lib typings. Turn them on once the codebase type-checks cleanly.
+    // TODO: set `diagnostics: true` once typescript 6 is in and the fix of every test here is
+    // merged. Until then a type error must not fail a test: TypeScript 4.9 cannot parse the
+    // typings of zod, MUI X and react-hook-form, and a test written before its fix may import
+    // code that exists only on the fix branch, so the whole file would fail to compile instead
+    // of the one test going red. Check the types with `npx tsc --noEmit -p tsconfig.jest.json`.
     "^.+\\.tsx?$": ["ts-jest", { tsconfig: "tsconfig.jest.json", diagnostics: false }],
   },
   moduleNameMapper: {
