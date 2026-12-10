@@ -59,7 +59,7 @@ const buildValidations = (key: string, property: any) => {
   return validations;
 };
 
-const typeMapping: Dictionary<string> = {
+const typeMapping: Record<string, string> = {
   string: "input",
   integer: "input",
   boolean: "checkbox",

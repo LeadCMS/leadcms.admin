@@ -239,7 +239,7 @@ export const Contacts = () => {
     );
 
   const handleImportOpen = () => {
-    !importFieldsObject && setImportFieldsObject(getModelByName(modelName));
+    if (!importFieldsObject) setImportFieldsObject(getModelByName(modelName));
     setOpenImport(true);
   };
 
@@ -248,7 +248,7 @@ export const Contacts = () => {
   };
 
   const handleExportOpen = () => {
-    openExport ? setOpenExport(false) : setOpenExport(true);
+    setOpenExport(!openExport);
   };
 
   const handleFileUpload = async (data: Result<string>) => {

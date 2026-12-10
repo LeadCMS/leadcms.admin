@@ -32,7 +32,7 @@ export const DictionaryEdit = ({
       value={value || null}
       onChange={(ev, val: DictItem | string | null) => {
         if (typeof val !== "string") {
-          onChangeValue && onChangeValue(val);
+          onChangeValue?.(val);
         }
       }}
       renderInput={(params) => (

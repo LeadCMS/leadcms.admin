@@ -1,6 +1,6 @@
 "use client";
 import { lazy, Suspense } from "react";
-import { useRouteParams } from "typesafe-routes";
+import { useRouteParams } from "typesafe-routes/react-router";
 import { CoreModule, coreModuleRoute, defaultModuleRoute } from "lib/router";
 import { ModuleWrapperProvider } from "@providers/module-wrapper-provider";
 import { Navigate } from "react-router-dom";

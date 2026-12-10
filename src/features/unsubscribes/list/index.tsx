@@ -52,7 +52,7 @@ export const UnsubscribesList = () => {
   ) => client.api.unsubscribesExportList({ query }, { headers: { Accept: accept } });
 
   const handleExportOpen = () => {
-    openExport ? setOpenExport(false) : setOpenExport(true);
+    setOpenExport(!openExport);
   };
 
   const [columns, setColumns] = useState<GridColDef<UnsubscribeWithContact>[]>([

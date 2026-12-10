@@ -87,7 +87,13 @@ export const getSegmentContactColumns = (
           </ListItemAvatar>
           <ContactNameListItemText
             primary={
-              <ContactHref href={`/${CoreModule.contacts}/${getViewFormRoute(row.id)}`}>
+              <ContactHref
+                href={
+                  row.id === undefined
+                    ? undefined
+                    : `/${CoreModule.contacts}/${getViewFormRoute(row.id)}`
+                }
+              >
                 {displayName || "Unnamed Contact"}
               </ContactHref>
             }

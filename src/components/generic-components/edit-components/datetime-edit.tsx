@@ -21,7 +21,7 @@ export const DatetimeEdit = ({
         variant="outlined"
         value={value ? dayjs(value) : null}
         onChange={(newValue) => {
-          onChangeValue && onChangeValue(newValue ? newValue.toDate() : null);
+          onChangeValue?.(newValue ? newValue.toDate() : null);
         }}
       />
     </div>
