@@ -12,7 +12,7 @@ const contact = {
   birthday: "1990-03-01T00:00:00.000Z",
 };
 
-const setup = async () => {
+const renderForm = (formContact: Record<string, unknown>) => {
   // getComputedStyle is slow in jsdom with the styles of the whole contact form, and user-event
   // calls it on every click (pointer-events check), a query by role on every element it matches
   // (to skip hidden ones). Both checks are off past the visible year: the test took about 6 s
@@ -23,7 +23,7 @@ const setup = async () => {
     <ConfigProvider>
       <SidebarProvider>
         <ModuleWrapperProvider>
-          <ContactForm contact={contact} handleSave={handleSave} isEdit />
+          <ContactForm contact={formContact} handleSave={handleSave} isEdit />
         </ModuleWrapperProvider>
       </SidebarProvider>
     </ConfigProvider>,
@@ -36,6 +36,11 @@ const setup = async () => {
       },
     }
   );
+  return { user, handleSave };
+};
+
+const setup = async () => {
+  const { user, handleSave } = renderForm(contact);
   await user.click(await screen.findByText("Personal Information"));
   const year = await screen.findByRole("spinbutton", { name: /year/i });
   await waitFor(() => expect(year).toHaveTextContent("1990"));
@@ -75,4 +80,15 @@ test("Contacts: a Birthday with a deleted section keeps the saved date (#144)", 
   await user.keyboard("{Backspace}");
   const saved = await save();
   expect(saved.toISOString()).toBe(contact.birthday);
+});
+
+test("Contacts: a Timezone picked by a name sharing its offset stays shown (#188)", async () => {
+  const { user } = renderForm({ ...contact, timezone: 180 });
+  await user.click(await screen.findByText("Personal Information"));
+  const input = await screen.findByRole("combobox", { name: "Timezone" });
+  await user.clear(input);
+  await user.type(input, "Moscow");
+  await user.click(await screen.findByRole("option", { name: /Moscow/ }));
+  await user.tab();
+  expect((input as HTMLInputElement).value).toContain("Moscow");
 });
