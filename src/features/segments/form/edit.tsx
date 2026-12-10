@@ -6,6 +6,7 @@ import { SegmentsBreadcrumbLinks } from "../constants";
 import { SegmentCreateDto, SegmentDetailsDto, SegmentUpdateDto } from "lib/network/swagger-client";
 import { useRequestContext } from "providers/request-provider";
 import { useNotificationsService } from "@hooks";
+import { showApiError } from "@utils/api-error-parser";
 import { CoreModule, getCoreModuleRoute, getViewFormRoute } from "lib/router";
 import { SegmentForm } from "./segment-form";
 
@@ -26,7 +27,7 @@ export const SegmentEdit = () => {
         const result = await client.api.segmentsDetail(Number(id));
         setSegment(result.data);
       } catch (error) {
-        console.error("Failed to load segment:", error);
+        showApiError(error, notificationsService, undefined, "Could not retrieve segment details.");
       } finally {
         setLoading(false);
       }

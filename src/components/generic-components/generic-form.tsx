@@ -231,8 +231,8 @@ export function GenericForm<TView extends BasicTypeForGeneric, TCreate, TUpdate>
         try {
           const { data } = await getItemFn(itemId);
           setValues((values) => ({ ...values, ...data }));
-        } catch (e) {
-          console.log(e);
+        } catch (error) {
+          showApiError(error, notificationsService, undefined, "Could not retrieve the item.");
         }
       });
     } else {

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { AccountDetailsDto, AccountUpdateDto } from "lib/network/swagger-client";
+import { useNotificationsService } from "@hooks";
+import { showApiError } from "@utils/api-error-parser";
 import { useRequestContext } from "providers/request-provider";
 import { AccountForm } from "../form";
 import { useRouteParams } from "typesafe-routes";
@@ -7,6 +9,7 @@ import { editFormRoute } from "@lib/router";
 
 export const AccountEdit = () => {
   const { client } = useRequestContext();
+  const { notificationsService } = useNotificationsService();
 
   const { id } = useRouteParams(editFormRoute);
 
@@ -17,8 +20,8 @@ export const AccountEdit = () => {
       try {
         const { data } = await client.api.accountsDetail(id);
         setAccount(data);
-      } catch (e) {
-        console.log(e);
+      } catch (error) {
+        showApiError(error, notificationsService, undefined, "Could not retrieve account details.");
       }
     })();
   }, [client]);

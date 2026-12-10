@@ -23,6 +23,8 @@ import { Info } from "lucide-react";
 import { ContentFormat, displayNameToId, addContentType } from "./content-types";
 import { useRequestContext } from "@providers/request-provider";
 import { ContentTypeDetailsDto } from "@lib/network/swagger-client";
+import { useNotificationsService } from "@hooks";
+import { parseApiError, showApiError } from "@utils/api-error-parser";
 
 interface ContentTypeFormProps {
   open: boolean;
@@ -32,6 +34,7 @@ interface ContentTypeFormProps {
 
 export const ContentTypeForm = ({ open, onClose, onSave }: ContentTypeFormProps) => {
   const { client } = useRequestContext();
+  const { notificationsService } = useNotificationsService();
   const [displayName, setDisplayName] = useState("");
   const [format, setFormat] = useState<ContentFormat>("MD");
   const [supportsComments, setSupportsComments] = useState(false);
@@ -63,6 +66,12 @@ export const ContentTypeForm = ({ open, onClose, onSave }: ContentTypeFormProps)
       });
       onSave(newContentType); // Pass newContentType up for selection
       resetForm();
+    } catch (error) {
+      if (parseApiError(error).status === 409) {
+        setNameError("A content type with this ID already exists");
+      } else {
+        showApiError(error, notificationsService, undefined, "Failed to create the content type.");
+      }
     } finally {
       setSaving(false);
     }
