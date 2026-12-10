@@ -42,8 +42,7 @@ import {
   getFormattedDateOnly,
   getFormattedDateTime,
 } from "utils/general-helper";
-import { timezones } from "utils/constants";
-import { formatTimezoneShort } from "utils/timezone-helpers";
+import { formatTimezoneLong } from "utils/timezone-helpers";
 import { ContactViewOutletContext } from "../types";
 import { PendingUpdates } from "./pending-updates";
 
@@ -338,11 +337,7 @@ export const ContactView = () => {
     );
   }
 
-  const timezoneLabel =
-    timezones.find((timezone) => timezone.value === contact.timezone)?.label ||
-    (contact.timezone !== null && contact.timezone !== undefined
-      ? formatTimezoneShort(contact.timezone)
-      : "");
+  const timezoneLabel = formatTimezoneLong(contact.timezone);
 
   const emailHref = contact.email ? (
     <ContactHref href={`mailto:${contact.email}`}>{contact.email}</ContactHref>

@@ -17,8 +17,7 @@ import {
 } from "lib/network/swagger-client";
 import { LanguageSelect } from "@components/language-select";
 import { useGlobalLanguageFilter } from "@providers/global-language-filter-provider";
-import { timezones } from "utils/constants";
-import { formatTimezoneLong } from "utils/timezone-helpers";
+import { formatTimezoneLong, timezoneOptions } from "utils/timezone-helpers";
 import {
   Alert,
   Box,
@@ -118,7 +117,7 @@ export const CampaignForm = ({ mode, campaignId }: CampaignFormProps) => {
   const [scheduledTime, setScheduledTime] = useState("");
   const getBrowserTimezoneOffset = () => {
     const browserOffset = -new Date().getTimezoneOffset();
-    const values = [...new Set(timezones.map((tz) => tz.value))];
+    const values = timezoneOptions.map((tz) => tz.value);
     return values.reduce((prev, curr) =>
       Math.abs(curr - browserOffset) < Math.abs(prev - browserOffset) ? curr : prev
     );
@@ -1112,8 +1111,8 @@ export const CampaignForm = ({ mode, campaignId }: CampaignFormProps) => {
                       onChange={(e) => setTimeZone(e.target.value as number)}
                       disabled={!canEditSchedule}
                     >
-                      {timezones.map((tz, index) => (
-                        <MenuItem key={`${tz.value}-${index}`} value={tz.value}>
+                      {timezoneOptions.map((tz) => (
+                        <MenuItem key={tz.value} value={tz.value}>
                           {tz.label}
                         </MenuItem>
                       ))}
