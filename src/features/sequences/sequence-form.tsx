@@ -68,8 +68,7 @@ import {
 import { showApiError } from "@utils/api-error-parser";
 import { TemplatePreviewDialog } from "@components/template-preview-dialog";
 import { ENTITY_KEYS, hasEntity } from "@utils/entity-availability";
-import { timezones } from "utils/constants";
-import { formatTimezoneLong } from "utils/timezone-helpers";
+import { formatTimezoneLong, timezoneOptions } from "utils/timezone-helpers";
 
 const steps = ["Details", "Enrollment", "Steps", "Settings", "Review"];
 
@@ -134,7 +133,7 @@ const getTimingSummary = (step: StepFormData): string => {
 
 const getBrowserTimezoneOffset = () => {
   const browserOffset = -new Date().getTimezoneOffset();
-  const values = [...new Set(timezones.map((tz) => tz.value))];
+  const values = timezoneOptions.map((tz) => tz.value);
   return values.reduce((prev, curr) =>
     Math.abs(curr - browserOffset) < Math.abs(prev - browserOffset) ? curr : prev
   );
@@ -1751,8 +1750,8 @@ export const SequenceForm = ({ mode, sequenceId }: SequenceFormProps) => {
                     onChange={(e) => setTimeZone(e.target.value as number)}
                     disabled={isReadOnly}
                   >
-                    {timezones.map((tz, index) => (
-                      <MenuItem key={`${tz.value}-${index}`} value={tz.value}>
+                    {timezoneOptions.map((tz) => (
+                      <MenuItem key={tz.value} value={tz.value}>
                         {tz.label}
                       </MenuItem>
                     ))}

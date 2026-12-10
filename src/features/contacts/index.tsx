@@ -25,8 +25,8 @@ import {
 import { DataList, DateValueFormatter, DateValueGetter } from "@components/data-list";
 import { GridColDef } from "@mui/x-data-grid";
 import { CoreModule, getAddFormRoute } from "lib/router";
-import { dataListBreadcrumbLinks, timezones } from "utils/constants";
-import { getTimezoneInfo } from "utils/timezone-helpers";
+import { dataListBreadcrumbLinks } from "utils/constants";
+import { getTimezoneInfo, timezoneOptions } from "utils/timezone-helpers";
 import { ModuleWrapper } from "@components/module-wrapper";
 import { SearchBar } from "@components/search-bar";
 import { useRef, useState, useEffect } from "react";
@@ -159,9 +159,9 @@ export const Contacts = () => {
           <Autocomplete
             size="small"
             fullWidth
-            options={timezones}
+            options={timezoneOptions}
             getOptionLabel={(o) => o.label}
-            value={timezones.find((t) => t.value === value) || null}
+            value={timezoneOptions.find((t) => t.value === value) || null}
             onChange={(_, val) => onChange(val?.value ?? null)}
             renderInput={(params) => (
               <TextField {...params} label="Timezone" placeholder="Select timezone" />

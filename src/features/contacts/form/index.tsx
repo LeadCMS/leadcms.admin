@@ -36,7 +36,8 @@ import { useErrorDetailsModal } from "@providers/error-details-modal-provider";
 import { DateField } from "@mui/x-date-pickers";
 import dayjs, { Dayjs } from "dayjs";
 import { useConfig } from "@providers/config-provider";
-import { prefixOptions, timezones } from "utils/constants";
+import { prefixOptions } from "utils/constants";
+import { timezoneOptions } from "utils/timezone-helpers";
 import { execDeleteWithToast } from "utils/general-helper";
 import { ENTITY_KEYS, hasEntity } from "@utils/entity-availability";
 
@@ -661,11 +662,11 @@ export const ContactForm = ({ contact, handleSave, handleDelete, isEdit }: Conta
               <Grid size={{ xs: 12, sm: 6 }}>
                 <Autocomplete
                   disabled={isLoading || formik.isSubmitting}
-                  options={timezones}
+                  options={timezoneOptions}
                   getOptionLabel={(option) => option.label}
                   size="small"
                   fullWidth
-                  value={timezones.find((c) => c.value === formik.values.timezone) || null}
+                  value={timezoneOptions.find((c) => c.value === formik.values.timezone) || null}
                   renderInput={(params) => (
                     <TextField {...params} label="Timezone" placeholder="Select timezone" />
                   )}
