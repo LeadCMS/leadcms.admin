@@ -547,6 +547,10 @@ export const SegmentForm = ({
                 label="Segment Type"
                 value={segmentType}
                 onChange={handleTypeChange}
+                disabled={isEdit}
+                helperText={
+                  isEdit ? "The type cannot be changed after the segment is created." : undefined
+                }
                 fullWidth
               >
                 <MenuItem value="dynamic">Dynamic (rule-based)</MenuItem>
