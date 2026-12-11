@@ -35,7 +35,7 @@ export const UserList = () => {
 
   const [columns, setColumns] = useState<GridColDef<UserDetailsDto>[]>([
     {
-      field: "firstName",
+      field: "displayName",
       headerName: "Display",
       width: 250,
       type: "string",
