@@ -14,6 +14,7 @@ interface SegmentContactsTableProps {
   segmentId: number;
   gridSettingsStorageKey: string;
   infoMessage?: string;
+  refreshFlag?: number;
 }
 
 const includeFilter = "filter[include]=Account&filter[include]=Domain";
@@ -22,6 +23,7 @@ export const SegmentContactsTable = ({
   segmentId,
   gridSettingsStorageKey,
   infoMessage,
+  refreshFlag = 0,
 }: SegmentContactsTableProps) => {
   const { client } = useRequestContext();
   const { config } = useConfig();
@@ -74,6 +76,7 @@ export const SegmentContactsTable = ({
           defaultFilterOrderDirection="desc"
           searchText=""
           getModelDataList={getSegmentContactsList}
+          refreshFlag={refreshFlag}
           initialGridState={{
             sorting: {
               sortModel: [

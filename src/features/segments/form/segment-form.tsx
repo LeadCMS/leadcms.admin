@@ -208,6 +208,7 @@ export const SegmentForm = ({
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [savingMode, setSavingMode] = useState<"stay" | "close" | null>(null);
+  const [contactsRefreshFlag, setContactsRefreshFlag] = useState(0);
 
   const clearPreviewResults = () => {
     setMatchingCount(null);
@@ -385,6 +386,7 @@ export const SegmentForm = ({
       });
 
       await savePromise;
+      setContactsRefreshFlag((flag) => flag + 1);
       if (shouldClose) {
         onSaveSuccess?.();
       }
@@ -779,6 +781,7 @@ export const SegmentForm = ({
           <SegmentContactsTable
             segmentId={segment.id}
             gridSettingsStorageKey={`segment-edit-contacts-grid-settings-${segment.id}`}
+            refreshFlag={contactsRefreshFlag}
             infoMessage={
               contactsTableNeedsSave
                 ? "This table reflects the saved segment membership. Save changes to refresh it."
