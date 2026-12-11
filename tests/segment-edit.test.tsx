@@ -93,3 +93,30 @@ test("the segment type can be chosen in Add (#207)", async () => {
   await userEvent.click(typeSelect);
   await waitFor(() => expect(screen.getByRole("option", { name: /Static/ })).toBeInTheDocument());
 });
+
+test("Save refreshes the Contacts table and drops the stale-membership hint (#195)", async () => {
+  const saved = { ...staticSegment, contactIds: [], contactCount: 0 };
+  const { api } = renderSegments("/segments/4/edit", {
+    "GET /api/config": { entities: [] },
+    "GET /api/segments/4": staticSegment,
+    "GET /api/contacts": reply(200, [], { "x-total-count": "0" }),
+    "PATCH /api/segments/4": saved,
+  });
+  const contactsRequests = () =>
+    api
+      .calls("GET", "/api/contacts")
+      .filter((call) => call.url.searchParams.get("segmentId") === "4");
+
+  await userEvent.click(await screen.findByRole("button", { name: "Clear Selection" }, PAGE_LOAD));
+  await userEvent.click(screen.getByRole("tab", { name: /Contacts/ }));
+
+  const hint = "This table reflects the saved segment membership. Save changes to refresh it.";
+  expect(await screen.findByText(hint)).toBeInTheDocument();
+  await waitFor(() => expect(contactsRequests()).toHaveLength(1));
+
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  await waitFor(() => expect(api.calls("PATCH", "/api/segments/4")).toHaveLength(1));
+  await waitFor(() => expect(contactsRequests()).toHaveLength(2));
+  await waitFor(() => expect(screen.queryByText(hint)).not.toBeInTheDocument());
+});
