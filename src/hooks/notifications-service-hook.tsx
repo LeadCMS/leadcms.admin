@@ -95,8 +95,8 @@ export class NotificationsService {
             return (
               <div
                 onClick={() => {
-                  data.closeToast && data.closeToast();
-                  err.onClick && err.onClick();
+                  data.closeToast?.();
+                  err.onClick?.();
                 }}
               >
                 {(err as ErrorData).title}

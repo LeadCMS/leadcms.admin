@@ -23,7 +23,7 @@ export const EnumEdit = ({
       disabled={disabled}
       value={value}
       onChange={(ev, val) => {
-        onChangeValue && onChangeValue(val);
+        onChangeValue?.(val);
       }}
       options={valueOptions || []}
       renderInput={(params) => (

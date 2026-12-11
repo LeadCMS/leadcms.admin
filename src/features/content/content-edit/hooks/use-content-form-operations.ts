@@ -192,13 +192,15 @@ export const useContentFormOperations = (
       } as ContentEditorAutoSave;
       localStorageSnapshot.data.push(reference);
     } else {
-      (reference.latestAutoSave = new Date()), (reference.savedData = value);
+      reference.latestAutoSave = new Date();
+      reference.savedData = value;
     }
     setEditorLocalStorage(localStorageSnapshot);
-    !isSaving &&
+    if (!isSaving) {
       setSaving(async () => {
         await new Promise<void>((resolve) => setTimeout(() => resolve(), 3000));
       });
+    }
   }, 3000);
 
   // Function to complete a pending submit with updated publishedAt

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { OrderDetailsDto, OrderUpdateDto } from "lib/network/swagger-client";
 import { useRequestContext } from "providers/request-provider";
 import { OrderForm } from "../form";
-import { useRouteParams } from "typesafe-routes";
+import { useRouteParams } from "typesafe-routes/react-router";
 import { editFormRoute } from "@lib/router";
 
 export const OrderEdit = () => {

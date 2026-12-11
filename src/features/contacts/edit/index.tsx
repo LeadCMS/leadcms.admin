@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ContactDetailsDto, ContactUpdateDto } from "lib/network/swagger-client";
 import { editFormRoute } from "lib/router";
 import { useRequestContext } from "providers/request-provider";
-import { useRouteParams } from "typesafe-routes";
+import { useRouteParams } from "typesafe-routes/react-router";
 import { ContactForm } from "../form";
 
 export const ContactEdit = () => {

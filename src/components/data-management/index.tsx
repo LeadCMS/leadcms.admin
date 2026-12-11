@@ -19,7 +19,7 @@ import { useCoreModuleNavigation, useNotificationsService } from "@hooks";
 import { HttpResponse, ProblemDetails } from "@lib/network/swagger-client";
 import { useErrorDetailsModal } from "@providers/error-details-modal-provider";
 import { execDeleteWithToast } from "utils/general-helper";
-import { useRouteParams } from "typesafe-routes";
+import { useRouteParams } from "typesafe-routes/react-router";
 import { coreModuleRoute } from "@lib/router";
 import { useNavigate } from "react-router-dom";
 

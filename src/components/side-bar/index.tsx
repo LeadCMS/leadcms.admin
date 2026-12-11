@@ -25,7 +25,7 @@ import { LogoComponent } from "@components/app-header/index.styled";
 import Typography from "@mui/material/Typography";
 import { GhostLink } from "@components/ghost-link";
 
-interface SidebarMenuItem {
+export interface SidebarMenuItem {
   id: string;
   label: string;
   icon: React.ReactNode;
@@ -33,7 +33,7 @@ interface SidebarMenuItem {
   isSelected: boolean;
 }
 
-interface SidebarMenuSection {
+export interface SidebarMenuSection {
   header: string;
   items: SidebarMenuItem[];
 }

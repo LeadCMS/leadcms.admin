@@ -28,7 +28,7 @@ export const NumberEdit = ({
       error={!!error}
       helperText={error}
       onChange={(e) => {
-        onChangeValue && onChangeValue(Number(e.target.value || "0"));
+        onChangeValue?.(Number(e.target.value || "0"));
       }}
       variant={"outlined"}
       fullWidth={true}

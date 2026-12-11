@@ -61,7 +61,7 @@ export const Accounts = () => {
     client.api.accountsExportList({ query }, { headers: { Accept: accept } });
 
   const handleImportOpen = () => {
-    !importFieldsObject && setImportFieldsObject(getModelByName(modelName));
+    if (!importFieldsObject) setImportFieldsObject(getModelByName(modelName));
     setOpenImport(true);
   };
 
@@ -70,7 +70,7 @@ export const Accounts = () => {
   };
 
   const handleExportOpen = () => {
-    openExport ? setOpenExport(false) : setOpenExport(true);
+    setOpenExport(!openExport);
   };
 
   const handleFileUpload = async (data: Result<string>) => {

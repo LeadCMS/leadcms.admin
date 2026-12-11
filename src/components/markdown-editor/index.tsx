@@ -117,9 +117,11 @@ const MarkdownEditor = ({
     }),
   ]);
   const onErrorChange = (error: ValidateFrontmatterError | null) => {
-    error !== null
-      ? setCurrentError(`Frontmatter Error \n (${error.errorMessage})\n`)
-      : setCurrentError("");
+    if (error !== null) {
+      setCurrentError(`Frontmatter Error \n (${error.errorMessage})\n`);
+    } else {
+      setCurrentError("");
+    }
     onFrontmatterErrorChange(error);
   };
 

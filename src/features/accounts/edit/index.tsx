@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AccountDetailsDto, AccountUpdateDto } from "lib/network/swagger-client";
 import { useRequestContext } from "providers/request-provider";
 import { AccountForm } from "../form";
-import { useRouteParams } from "typesafe-routes";
+import { useRouteParams } from "typesafe-routes/react-router";
 import { editFormRoute } from "@lib/router";
 
 export const AccountEdit = () => {

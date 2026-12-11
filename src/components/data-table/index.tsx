@@ -7,6 +7,8 @@ import {
   GridCallbackDetails,
   GridColumnResizeParams,
   GridRow,
+  GridRowProps,
+  RowPropsOverrides,
 } from "@mui/x-data-grid";
 import type { GridRowId, GridValidRowModel } from "@mui/x-data-grid/models/gridRows";
 import { ActionButtonContainer, DataTableContainer } from "./index.styled";
@@ -18,8 +20,20 @@ import { Box, Collapse, IconButton } from "@mui/material";
 import { GridDataFilterState } from "types";
 import { forwardRef, ReactNode, useEffect, useState } from "react";
 
+declare module "@mui/x-data-grid" {
+  interface RowPropsOverrides {
+    detailPanelExpandedRowIds?: Set<GridRowId>;
+    getDetailPanelContent?: (row: GridValidRowModel) => ReactNode;
+  }
+}
+
+type DetailPanelRowProps = GridRowProps & RowPropsOverrides;
+
 // Custom row component for expandable detail panels
-const DetailPanelRow = forwardRef<HTMLDivElement, any>(function DetailPanelRow(props, ref) {
+const DetailPanelRow = forwardRef<HTMLDivElement, DetailPanelRowProps>(function DetailPanelRow(
+  props,
+  ref
+) {
   const { detailPanelExpandedRowIds, getDetailPanelContent, ...gridRowProps } = props;
   const rowId = gridRowProps.rowId;
   const row = gridRowProps.row;

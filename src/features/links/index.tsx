@@ -32,10 +32,10 @@ export const LinksModule = () => {
     schema: getSchemaDto("LinkDetailsDto", swaggerJson.components.schemas),
     getItemsFn: client.api.linksList,
     detailsNavigate: (item) => {
-      item.id && navigate(getViewFormRoute(item.id), { state: item });
+      if (item.id) navigate(getViewFormRoute(item.id), { state: item });
     },
     editNavigate: (item) => {
-      item.id && navigate(getEditFormRoute(item.id), { state: item });
+      if (item.id) navigate(getEditFormRoute(item.id), { state: item });
     },
   };
 

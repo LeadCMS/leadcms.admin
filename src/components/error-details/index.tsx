@@ -13,7 +13,7 @@ interface ErrorDetailsModalProps {
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
-    children: React.ReactNode;
+    children: React.ReactElement<unknown>;
   },
   ref: React.Ref<unknown>
 ) {

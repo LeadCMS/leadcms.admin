@@ -136,7 +136,7 @@ export const EmailTemplatesList = () => {
   ) => client.api.emailTemplatesExportList({ query }, { headers: { Accept: accept } });
 
   const handleExportOpen = () => {
-    openExport ? setOpenExport(false) : setOpenExport(true);
+    setOpenExport(!openExport);
   };
 
   const handleAddTemplate = (result: AddTemplateDialogResult) => {

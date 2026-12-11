@@ -32,7 +32,7 @@ export const TextEdit = ({
       helperText={error}
       value={value}
       onChange={(e) => {
-        onChangeValue && onChangeValue(e.target.value);
+        onChangeValue?.(e.target.value);
       }}
       variant={"outlined"}
       fullWidth={true}

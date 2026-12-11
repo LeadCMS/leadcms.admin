@@ -202,7 +202,8 @@ export const AccountForm = ({ account, handleSave, handleDelete, isEdit }: Accou
     key: string
   ) => {
     const socialMedia = { ...formik.values.socialMedia };
-    (socialMedia[key] = e.target.value), formik.setFieldValue("socialMedia", socialMedia);
+    socialMedia[key] = e.target.value;
+    formik.setFieldValue("socialMedia", socialMedia);
   };
 
   const handleSocialMediaAdd = () => {

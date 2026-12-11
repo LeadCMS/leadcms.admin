@@ -10,7 +10,7 @@ import React from "react";
 const SavingBarBegin = React.forwardRef<HTMLDivElement>((props, ref) => {
   return (
     <div {...props} ref={ref}>
-      <Grid container spacing={3} sm="auto" xs="auto" justifyContent={"flex-end"}>
+      <Grid container spacing={3} justifyContent={"flex-end"}>
         <Grid size={{ xs: "auto" }}>
           <CircularProgress size={14} />
         </Grid>
@@ -25,7 +25,7 @@ const SavingBarBegin = React.forwardRef<HTMLDivElement>((props, ref) => {
 const SavingBarEnd = React.forwardRef<HTMLDivElement>((props, ref) => {
   return (
     <div {...props} ref={ref}>
-      <Grid container spacing={3} sm="auto" xs="auto">
+      <Grid container spacing={3}>
         <Grid size={{ xs: "auto" }}>
           <Save />
         </Grid>

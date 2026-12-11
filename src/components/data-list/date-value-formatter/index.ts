@@ -1,10 +1,10 @@
 type GridFormatterParam = { value?: Date | string | null };
 
 const getDateValue = (input: GridFormatterParam | Date | string | null) => {
-  if (input && typeof input === "object" && "value" in input) {
-    return input.value ?? null;
+  if (input instanceof Date || typeof input === "string") {
+    return input;
   }
-  return input;
+  return input?.value ?? null;
 };
 
 const DateValueFormatter = (input: GridFormatterParam | Date | string | null) => {
