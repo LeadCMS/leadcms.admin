@@ -6,7 +6,6 @@ import {
   Image,
   Link,
   ShoppingCart,
-  DollarSign,
   Users,
   Building2,
   Mail,
@@ -85,13 +84,6 @@ export const MENU_CONFIG = [
         icon: <ShoppingCart size={20} />,
         entity: "order",
         route: getCoreModuleRoute(CoreModule.orders),
-      },
-      {
-        id: "deals",
-        label: "Deals",
-        icon: <DollarSign size={20} />,
-        entity: "deal",
-        route: getCoreModuleRoute(CoreModule.deals),
       },
       {
         id: "contacts",
