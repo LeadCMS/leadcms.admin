@@ -54,7 +54,9 @@ export const SegmentEdit = () => {
   }
 
   const handleSave = async (payload: SegmentCreateDto | SegmentUpdateDto) => {
-    await client.api.segmentsPartialUpdate(segment.id!, payload as SegmentUpdateDto);
+    const result = await client.api.segmentsPartialUpdate(segment.id!, payload as SegmentUpdateDto);
+    // The saved segment is the new baseline of the form (and of its "needs save" hint).
+    setSegment(result.data);
   };
 
   const handleDelete = async () => {
