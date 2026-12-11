@@ -20,6 +20,7 @@ export const UserEditBreadcrumbLinks: BreadcrumbLink[] = [
 
 export const UsersListCurrentBreadcrumb = "Users";
 
-export const UserGridStorageKey = "UsersGrid";
+// The suffix drops layouts saved while the Display column was keyed "firstName", which core lacks.
+export const UserGridStorageKey = "UsersGrid-v2";
 
 export const SearchLabel = "Search users";
