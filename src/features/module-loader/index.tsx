@@ -1,5 +1,5 @@
 "use client";
-import { lazy, Suspense } from "react";
+import { ComponentType, lazy, Suspense } from "react";
 import { useRouteParams } from "typesafe-routes";
 import { CoreModule, coreModuleRoute, defaultModuleRoute } from "lib/router";
 import { ModuleWrapperProvider } from "@providers/module-wrapper-provider";
@@ -61,35 +61,49 @@ const RedirectsModule = lazy(() =>
   import("@features/redirects").then((m) => ({ default: m.RedirectsModule }))
 );
 
+// The modules the loader can render, one for every CoreModule except the ones without a module yet
+// (deals). `satisfies` makes a CoreModule value with no entry here a type error, and an entry for
+// deals one too, so remove it from the Exclude when a Deals module is added.
+const MODULE_TABLE = {
+  [CoreModule.content]: ContentModule,
+  [CoreModule.contacts]: ContactsModule,
+  [CoreModule.unsubscribes]: UnsubscribesModule,
+  [CoreModule.links]: LinksModule,
+  [CoreModule.comments]: CommentsModule,
+  [CoreModule.accounts]: AccountsModule,
+  [CoreModule.orders]: OrdersModule,
+  [CoreModule.domains]: DomainsModule,
+  [CoreModule.segments]: SegmentsModule,
+  [CoreModule.users]: UserModule,
+  [CoreModule.about]: AboutModule,
+  [CoreModule.emailTemplates]: EmailTemplatesModule,
+  [CoreModule.activityLogs]: ActivityLogModule,
+  [CoreModule.dashboard]: DashboardModule,
+  [CoreModule.media]: MediaModule,
+  [CoreModule.settings]: SettingsModule,
+  [CoreModule.tasks]: TasksModule,
+  [CoreModule.deployments]: DeploymentsModule,
+  [CoreModule.campaigns]: CampaignsModule,
+  [CoreModule.sequences]: SequencesModule,
+  [CoreModule.redirects]: RedirectsModule,
+} satisfies Record<Exclude<CoreModule, CoreModule.deals>, ComponentType>;
+
+// A module name that is not in the table (a CoreModule without a module, or a mistyped URL)
+// redirects to the default route instead of rendering nothing. Object.entries takes own keys only,
+// so an inherited name such as "constructor" is not a module.
+const MODULE_BY_NAME = new Map<string, ComponentType>(Object.entries(MODULE_TABLE));
+
+export const MODULE_NAMES = [...MODULE_BY_NAME.keys()];
+
 export const ModuleLoader = () => {
   const { moduleName } = useRouteParams(coreModuleRoute);
+  const Module = moduleName ? MODULE_BY_NAME.get(moduleName) : undefined;
 
   return (
     <ModuleWrapperProvider>
       <ErrorBoundary FallbackComponent={ErrorBoundaryFallbackPage} resetKeys={[moduleName]}>
         <Suspense fallback="Loading...">
-          {moduleName === CoreModule.content && <ContentModule />}
-          {moduleName === CoreModule.contacts && <ContactsModule />}
-          {moduleName === CoreModule.unsubscribes && <UnsubscribesModule />}
-          {moduleName === CoreModule.links && <LinksModule />}
-          {moduleName === CoreModule.comments && <CommentsModule />}
-          {moduleName === CoreModule.accounts && <AccountsModule />}
-          {moduleName === CoreModule.orders && <OrdersModule />}
-          {moduleName === CoreModule.domains && <DomainsModule />}
-          {moduleName === CoreModule.segments && <SegmentsModule />}
-          {moduleName === CoreModule.users && <UserModule />}
-          {moduleName === CoreModule.about && <AboutModule />}
-          {moduleName === CoreModule.emailTemplates && <EmailTemplatesModule />}
-          {moduleName === CoreModule.activityLogs && <ActivityLogModule />}
-          {moduleName === CoreModule.dashboard && <DashboardModule />}
-          {moduleName === CoreModule.media && <MediaModule />}
-          {moduleName === CoreModule.settings && <SettingsModule />}
-          {moduleName === CoreModule.tasks && <TasksModule />}
-          {moduleName === CoreModule.deployments && <DeploymentsModule />}
-          {moduleName === CoreModule.campaigns && <CampaignsModule />}
-          {moduleName === CoreModule.sequences && <SequencesModule />}
-          {moduleName === CoreModule.redirects && <RedirectsModule />}
-          {!moduleName && <Navigate to={defaultModuleRoute} replace />}
+          {Module ? <Module /> : <Navigate to={defaultModuleRoute} replace />}
         </Suspense>
       </ErrorBoundary>
     </ModuleWrapperProvider>
