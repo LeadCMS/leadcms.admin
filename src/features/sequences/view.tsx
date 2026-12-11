@@ -1597,7 +1597,7 @@ export const SequenceView = () => {
     if (!id) return;
     try {
       const result = await client.api.sequencesDeliveriesList(Number(id), {
-        query: `${deliveryIncludeQuery}&filter[limit]=1`,
+        query: `&${deliveryIncludeQuery}&filter[limit]=1`,
       });
       const headerValue =
         (result as unknown as { headers?: Headers }).headers?.get("x-total-count") || null;
@@ -1611,13 +1611,11 @@ export const SequenceView = () => {
     async (queryText?: string) => {
       setEnrollContactSearchLoading(true);
       try {
-        const params: { query?: string } = {};
-        const filterParts = ["filter[limit]=50", "filter[order]=createdAt desc", "filter[skip]=0"];
-        if (queryText) {
-          filterParts.unshift(queryText);
-        }
-        params.query = filterParts.join("&");
-        const result = await client.api.contactsList(params);
+        // The search text comes first, even when empty: without the leading "&" core reads the
+        // first filter as the search text and returns no contacts.
+        const result = await client.api.contactsList({
+          query: `${queryText ?? ""}&filter[limit]=50&filter[order]=createdAt desc&filter[skip]=0`,
+        });
         setEnrollContactOptions(result.data || []);
       } catch {
         setEnrollContactOptions([]);
