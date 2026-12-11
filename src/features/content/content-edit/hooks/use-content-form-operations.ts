@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useFormik, FormikHelpers } from "formik";
+import { useNavigate } from "react-router-dom";
 import { useRequestContext } from "@providers/request-provider";
 import { useNotificationsService, useCoreModuleNavigation } from "@hooks";
 import { useModuleWrapperContext } from "@providers/module-wrapper-provider";
@@ -98,6 +99,7 @@ export const useContentFormOperations = (
   const { Show: showErrorModal } = useErrorDetailsModal();
   const { notificationsService } = useNotificationsService();
   const handleNavigation = useCoreModuleNavigation();
+  const navigate = useNavigate();
   const { client } = useRequestContext();
   const { config } = useConfig();
 
@@ -265,6 +267,10 @@ export const useContentFormOperations = (
 
       if (saveModeRef.current === "close") {
         handleNavigation(CoreModule.content);
+      } else if (!values.id && patched.id) {
+        // The item now exists: leave the "new" route so that the controls that need an id
+        // (Delete, Duplicate, Translate, Change log) appear. Replace, so Back skips the empty form.
+        navigate(`/content/${patched.id}/edit`, { replace: true });
       }
     } finally {
       setIsSaving(false);
